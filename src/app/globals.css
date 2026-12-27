@@ -2,14 +2,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Theme colours (shadcn/ui style). Final brand colours will follow the design image. */
+/* Theme colours (shadcn/ui style), matched to the Blueberry design. */
 :root {
   --radius: 0.75rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.21 0.03 265);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.45 0.17 275);
+  --primary: #5b2bb5;
   --primary-foreground: oklch(0.98 0 0);
   --secondary: oklch(0.96 0.02 275);
   --secondary-foreground: oklch(0.3 0.08 275);
@@ -42,8 +42,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
+  --color-brand-purple: #5b2bb5;
+  --color-brand-purple-light: #8b4fe0;
+  --color-brand-pink: #e5197e;
+  --color-brand-yellow: #ffd600;
+  --color-brand-ink: #1f1550;
+  --color-brand-lilac: #efe8ff;
 }
 
 @layer base {
