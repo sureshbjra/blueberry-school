@@ -22,3 +22,8 @@ One-time setup: in the repository on GitHub, open **Settings > Pages** and set *
 
 - Images and files go in `public/`. In code, wrap their paths with `asset()` from `src/lib/utils.ts` so they work under `/blueberry-school/`.
 - `next/link` adds the base path by itself.
+
+## Photo slider
+
+The "Life at Blueberry" slider shows `public/images/slider/slide-1.jpg` to `slide-4.jpg`.
+To use real photos, replace those four files with the same names (16:9 landscape, about 1600 x 900). Captions are in `src/components/site/slider.tsx`.

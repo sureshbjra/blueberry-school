@@ -1,31 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import { Logo } from "@/components/site/logo";
-import { Reveal } from "@/components/site/reveal";
 import { site } from "@/lib/site";
-import { asset } from "@/lib/utils";
-
-export function Gallery() {
-  // Placeholder photos cut from the design. Replace with the school's own photos.
-  const photos = [
-    { src: "/images/hero-kids.jpg", alt: "Children at a classroom table" },
-    { src: "/images/playground.jpg", alt: "Children on the playground" },
-  ];
-  return (
-    <section id="gallery" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-      <Reveal>
-        <h2 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">Gallery</h2>
-      </Reveal>
-      <div className="mt-8 grid gap-4 sm:grid-cols-[2fr_1fr]">
-        {photos.map((p, i) => (
-          <Reveal key={p.src} delay={i * 0.1}>
-            <img src={asset(p.src)} alt={p.alt} className="h-64 w-full rounded-3xl object-cover shadow-lg sm:h-80" />
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function Footer() {
   return (

@@ -1,8 +1,9 @@
 import { Features } from "@/components/site/features";
-import { Footer, Gallery } from "@/components/site/footer";
+import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
 import { ProgramsAndWhy } from "@/components/site/programs";
+import { Slider } from "@/components/site/slider";
 import { Stats } from "@/components/site/stats";
 
 export default function Home() {
@@ -13,7 +14,7 @@ export default function Home() {
         <Hero />
         <Features />
         <ProgramsAndWhy />
-        <Gallery />
+        <Slider />
         <Stats />
       </main>
       <Footer />
