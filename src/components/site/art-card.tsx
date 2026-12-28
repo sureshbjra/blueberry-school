@@ -16,8 +16,9 @@ const bubbles = [
 
 export function ArtCard({ item, big = false, className }: { item: Art; big?: boolean; className?: string }) {
   const Icon = item.icon;
+  const light = item.color.includes("amber");
   return (
-    <div className={cn("relative isolate flex size-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br p-5 text-center text-white", item.color, className)}>
+    <div className={cn("relative isolate flex size-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br p-5 text-center", light ? "text-brand-ink" : "text-white", item.color, className)}>
       {bubbles.map((b, i) => (
         <motion.span
           key={i}
@@ -36,7 +37,7 @@ export function ArtCard({ item, big = false, className }: { item: Art; big?: boo
         <Icon className={cn("text-brand-purple", big ? "size-14" : "size-8 sm:size-10")} strokeWidth={2.2} />
       </motion.span>
       <span className={cn("mt-3 font-display font-bold drop-shadow-sm", big ? "text-4xl" : "text-lg sm:text-2xl")}>{item.title}</span>
-      <span className={cn("mt-1 text-white/95", big ? "text-lg" : "text-xs sm:text-sm")}>{item.text}</span>
+      <span className={cn("mt-1", light ? "text-brand-ink/80" : "text-white/95", big ? "text-lg" : "text-xs sm:text-sm")}>{item.text}</span>
     </div>
   );
 }
