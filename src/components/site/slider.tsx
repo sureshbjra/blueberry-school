@@ -10,7 +10,7 @@ import { galleryItems, type GalleryItem } from "@/lib/content";
 import { asset, cn, srcSet } from "@/lib/utils";
 
 // Slides: one sharp photo from the design plus activity cards. To use real photos, add them
-// to public/images/gallery/ and list them in galleryItems in src/lib/content.ts.
+// to public/images/school/ and list them in galleryItems in src/lib/content.ts.
 const pick = [
   "/images/school/school-entrance-1600.webp",
   "/images/school/classroom-teacher-1600.webp",

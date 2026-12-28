@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { Phone, Send, Star } from "lucide-react";
 
 import { site } from "@/lib/site";
-import { asset } from "@/lib/utils";
+import { asset, srcSet } from "@/lib/utils";
 
 export function Hero() {
   return (
@@ -28,8 +28,10 @@ export function Hero() {
         >
           <div className="absolute -inset-2 -rotate-2 rounded-[2rem] bg-gradient-to-br from-brand-pink/30 to-brand-purple/30" />
           <img
-            src={asset("/images/hero-kids-mobile.jpg")}
-            alt="Smiling children in Blueberry Kids School uniforms"
+            src={asset("/images/school/classroom-teacher-800.webp")}
+            srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
+            sizes="(min-width: 640px) 576px, 100vw"
+            alt="A teacher working with children at a classroom table"
             className="relative aspect-[16/10] w-full rounded-[1.75rem] border-4 border-white object-cover object-center shadow-xl"
           />
         </motion.div>
@@ -37,10 +39,9 @@ export function Hero() {
 
       {/* Laptops and desktops: photo with the cloud on top */}
       <div className="relative hidden min-h-[600px] lg:block">
-        {/* Photo placeholder cut from the design. Replace with the school's own photo. */}
         <motion.img
-          src={asset("/images/hero-kids.jpg")}
-          alt="Smiling children in Blueberry Kids School uniforms at a classroom table"
+          src={asset("/images/school/classroom-teacher-1600.webp")}
+          alt="A teacher working with children at a classroom table"
           initial={{ scale: 1.06 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.6, ease: "easeOut" }}
