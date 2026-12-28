@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Sparkles } from "lucide-react";
+import { CalendarDays, ChevronDown, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { programs } from "@/lib/content";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 // Rough guide only: age on 1 June of the coming school year, using the age bands shown on the site.
 const bands = [
@@ -22,16 +25,16 @@ function schoolYearStart() {
 }
 
 export function ClassFinder() {
-  const [dob, setDob] = useState("");
+  const [birth, setBirth] = useState<Date | undefined>();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const thisYear = new Date().getFullYear();
   const result = useMemo(() => {
-    if (!dob) return null;
-    const birth = new Date(dob);
-    if (Number.isNaN(birth.getTime())) return null;
+    if (!birth) return null;
     const start = schoolYearStart();
     const years = (start.getTime() - birth.getTime()) / (365.25 * 24 * 3600 * 1000);
     const band = bands.find((b) => years >= b.min && years < b.max);
     return { years: Math.floor(years * 10) / 10, start, program: programs.find((p) => p.id === band?.id) };
-  }, [dob]);
+  }, [birth]);
 
   return (
     <div className="rounded-3xl bg-gradient-to-br from-brand-purple to-brand-purple-light p-6 text-white shadow-xl sm:p-8">
@@ -39,16 +42,35 @@ export function ClassFinder() {
         <Sparkles className="size-6 text-brand-yellow" /> Which class is right?
       </div>
       <p className="mt-2 text-white/85">Enter your child&apos;s date of birth to see the suggested class.</p>
-      <label className="mt-5 block text-sm font-bold" htmlFor="dob">
+      <p className="mt-5 text-sm font-bold" id="dob-label">
         Child&apos;s date of birth
-      </label>
-      <input
-        id="dob"
-        type="date"
-        value={dob}
-        onChange={(e) => setDob(e.target.value)}
-        className="mt-1.5 w-full rounded-xl border-0 bg-white px-4 py-3 text-brand-ink outline-none ring-brand-yellow focus:ring-4"
-      />
+      </p>
+      <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+        <PopoverTrigger
+          aria-labelledby="dob-label"
+          className="mt-1.5 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left text-brand-ink outline-none ring-brand-yellow transition focus-visible:ring-4"
+        >
+          <CalendarDays className="size-5 text-brand-purple" />
+          <span className={cn("flex-1", !birth && "text-brand-ink/45")}>
+            {birth ? birth.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "Pick a date"}
+          </span>
+          <ChevronDown className={cn("size-5 text-brand-purple transition-transform", pickerOpen && "rotate-180")} />
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto">
+          <Calendar
+            mode="single"
+            selected={birth}
+            onSelect={(d) => {
+              setBirth(d);
+              if (d) setPickerOpen(false);
+            }}
+            defaultMonth={birth ?? new Date(thisYear - 3, 0)}
+            startMonth={new Date(thisYear - 9, 0)}
+            endMonth={new Date()}
+            disabled={{ after: new Date() }}
+          />
+        </PopoverContent>
+      </Popover>
       <AnimatePresence mode="wait">
         {result && (
           <motion.div key={result.program?.id ?? "none"} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mt-5 rounded-2xl bg-white p-5 text-brand-ink">

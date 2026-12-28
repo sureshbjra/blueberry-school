@@ -6,12 +6,13 @@ import { MessageCircle } from "lucide-react";
 
 import { programs } from "@/lib/content";
 import { site, whatsappLink } from "@/lib/site";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // The site has no server, so the form opens WhatsApp with the details filled in.
 // The parent then presses Send in WhatsApp.
 export function EnquiryForm() {
   const [form, setForm] = useState({ parent: "", child: "", age: "", program: programs[0].name, phone: "", message: "" });
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = (e: React.FormEvent) => {
@@ -31,7 +32,7 @@ export function EnquiryForm() {
   };
 
   const input =
-    "w-full rounded-xl border border-brand-purple/15 bg-white px-4 py-3 text-base text-brand-ink outline-none transition focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10";
+    "w-full rounded-2xl border-2 border-brand-purple/15 bg-white px-4 py-3 text-base text-brand-ink outline-none transition focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/15";
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
@@ -51,16 +52,21 @@ export function EnquiryForm() {
         <span className="text-sm font-bold text-brand-ink">Child age *</span>
         <input required value={form.age} onChange={set("age")} placeholder="e.g. 3 years" className={input} />
       </label>
-      <label className="grid gap-1.5 sm:col-span-2">
-        <span className="text-sm font-bold text-brand-ink">Program</span>
-        <select value={form.program} onChange={set("program")} className={input}>
-          {programs.map((p) => (
-            <option key={p.id} value={p.name}>
-              {p.name} ({p.age})
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid gap-1.5 sm:col-span-2">
+        <span className="text-sm font-bold text-brand-ink" id="program-label">Program</span>
+        <Select value={form.program} onValueChange={(v) => setForm((f) => ({ ...f, program: v }))}>
+          <SelectTrigger aria-labelledby="program-label">
+            <SelectValue placeholder="Choose a class" />
+          </SelectTrigger>
+          <SelectContent>
+            {programs.map((p) => (
+              <SelectItem key={p.id} value={p.name}>
+                {p.name} ({p.age})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <label className="grid gap-1.5 sm:col-span-2">
         <span className="text-sm font-bold text-brand-ink">Message</span>
         <textarea rows={3} value={form.message} onChange={set("message")} className={input} />

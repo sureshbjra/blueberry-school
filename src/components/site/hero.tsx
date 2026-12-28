@@ -10,60 +10,35 @@ import { asset, srcSet } from "@/lib/utils";
 export function Hero() {
   return (
     <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#f4f0ff] to-[#faf8ff]">
-      {/* Phones and tablets: text first, then the photo */}
-      <div className="px-4 pb-20 pt-8 sm:px-6 lg:hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-xl text-center"
-        >
-          <HeroText />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative mx-auto mt-8 max-w-xl"
-        >
-          <div className="absolute -inset-2 -rotate-2 rounded-[2rem] bg-gradient-to-br from-brand-pink/30 to-brand-purple/30" />
-          <img
-            src={asset("/images/school/classroom-teacher-800.webp")}
-            srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
-            sizes="(min-width: 640px) 576px, 100vw"
-            alt="A teacher working with children at a classroom table"
-            className="relative aspect-[16/10] w-full rounded-[1.75rem] border-4 border-white object-cover object-center shadow-xl"
-          />
-        </motion.div>
-      </div>
-
-      {/* Laptops and desktops: photo with the cloud on top */}
-      <div className="relative hidden min-h-[600px] lg:block">
+      {/* Same look on every screen: the photo with the white cloud on top */}
+      <div className="relative min-h-[620px] sm:min-h-[600px]">
         <motion.img
           src={asset("/images/school/classroom-teacher-1600.webp")}
+          srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
+          sizes="(min-width: 1024px) 78vw, 100vw"
           alt="A teacher working with children at a classroom table"
           initial={{ scale: 1.06 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.6, ease: "easeOut" }}
-          className="absolute inset-y-0 right-0 h-full w-[78%] object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[70%_center] lg:left-auto lg:w-[78%] lg:object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f4f0ff] via-[#f4f0ff]/70 via-30% to-transparent to-50%" />
-        <div className="relative mx-auto flex max-w-7xl items-center px-6 py-20">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#f4f0ff]/20 via-transparent to-[#f4f0ff]/60 lg:bg-gradient-to-r lg:from-[#f4f0ff] lg:via-[#f4f0ff]/70 lg:via-30% lg:to-transparent lg:to-50%" />
+        <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-12 sm:min-h-[600px] sm:px-6 lg:py-20">
           <motion.div
             initial={{ opacity: 0, x: -40, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-lg"
+            className="relative mx-auto w-full max-w-[26rem] sm:max-w-lg lg:mx-0"
           >
             <Cloud />
-            <div className="relative px-12 py-14">
+            <div className="relative px-7 py-10 text-center sm:px-12 sm:py-14 lg:text-left">
               <motion.span
                 aria-hidden
                 animate={{ rotate: [0, 15, 0], scale: [1, 1.15, 1] }}
                 transition={{ duration: 3, repeat: Infinity }}
-                className="absolute right-16 top-10 text-brand-yellow"
+                className="absolute right-8 top-6 text-brand-yellow sm:right-16 sm:top-10"
               >
-                <Star className="size-6 fill-brand-yellow" />
+                <Star className="size-5 fill-brand-yellow sm:size-6" />
               </motion.span>
               <HeroText />
             </div>
@@ -78,7 +53,7 @@ function HeroText() {
   return (
     <>
       <p className="font-display text-xl font-semibold text-brand-purple-light sm:text-2xl lg:text-3xl">Welcome to</p>
-      <h1 className="mt-1 font-display text-[2.6rem] font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
+      <h1 className="mt-1 font-display text-[2.4rem] font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
         <span className="text-brand-purple">Blueberry</span>
         <br />
         <span className="text-brand-pink">Kids School</span>
@@ -112,7 +87,7 @@ function Cloud() {
     <svg
       viewBox="0 0 500 380"
       preserveAspectRatio="none"
-      className="absolute -inset-x-6 -inset-y-4 h-[calc(100%+2rem)] w-[calc(100%+3rem)] drop-shadow-[0_20px_40px_rgba(91,43,181,0.18)]"
+      className="absolute -inset-x-3 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] sm:-inset-x-6 sm:-inset-y-4 sm:h-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] drop-shadow-[0_20px_40px_rgba(91,43,181,0.18)]"
       aria-hidden="true"
     >
       <path
