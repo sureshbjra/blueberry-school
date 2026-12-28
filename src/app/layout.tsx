@@ -3,6 +3,7 @@ import { Fredoka, Nunito } from "next/font/google";
 
 import { FloatingWhatsApp, ScrollProgress } from "@/components/site/floating-contact";
 import { Footer } from "@/components/site/footer";
+import { AdmissionBar } from "@/components/site/admission-bar";
 import { Header } from "@/components/site/header";
 import { JsonLd } from "@/components/site/json-ld";
 import { SITE_URL, schoolJsonLd, searchKeywords, websiteJsonLd } from "@/lib/seo";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Blueberry Kids School",
   },
   description:
-    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open now.",
+    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for 2026-27.",
   applicationName: "Blueberry Kids School",
   keywords: ["Blueberry Kids School", "Blueberry School Ammandivilai", ...searchKeywords],
   formatDetection: { telephone: true, email: true },
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-[#faf8ff] pb-20 font-sans md:pb-0">
         <JsonLd data={[schoolJsonLd(), websiteJsonLd()]} />
         <ScrollProgress />
+        <AdmissionBar />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
