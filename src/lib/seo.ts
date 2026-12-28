@@ -7,6 +7,31 @@ export const SITE_URL = "https://sureshbjra.github.io/blueberry-school";
 
 export const url = (path = "/") => `${SITE_URL}${path}`;
 
+// Places near the school, used only in search details (meta tags and structured data), never as page text.
+export const nearbyPlaces = [
+  "Ammandivilai",
+  "Vellimalai",
+  "Kalpadi",
+  "Kadiapattinam",
+  "Manavalakurichi",
+  "Mandaikadu",
+  "Colachel",
+  "Muttom",
+  "Eraniel",
+  "Thuckalay",
+  "Padmanabhapuram",
+  "Nagercoil",
+];
+
+const kinds = ["play school", "preschool", "kindergarten", "nursery school", "LKG UKG admission"];
+
+export const searchKeywords = [
+  ...nearbyPlaces.flatMap((place) => kinds.map((k) => `${k} in ${place}`)),
+  "play school in Kanyakumari district",
+  "preschool in Kalkulam taluk",
+  "best play school near me",
+];
+
 const shareImage = {
   url: url("/images/school/school-entrance-1600.webp"),
   width: 1600,
@@ -58,7 +83,7 @@ export function schoolJsonLd() {
     alternateName: ["Blueberry School", "Blueberry Play School", "Blueberry Kindergarten"],
     slogan: "Learn, Play and Grow",
     description:
-      "Blueberry Kids School is a play school and preschool for children aged 2 to 6, with Playgroup, Pre-KG, LKG and UKG classes and play-based learning.",
+      "Blueberry Kids School is a play school and preschool in Ammandivilai, Kanyakumari, for children aged 2 to 6, with Playgroup, Pre-KG, LKG and UKG classes and play-based learning.",
     url: url("/"),
     logo: url("/icon-512.png"),
     image: [
@@ -89,8 +114,18 @@ export function schoolJsonLd() {
       })),
     },
   };
-  if (site.address) data.address = { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "IN" };
-  if (site.area) data.areaServed = site.area;
+  data.address = {
+    "@type": "PostalAddress",
+    ...(site.address ? { streetAddress: site.address } : {}),
+    addressLocality: "Ammandivilai",
+    addressRegion: "Tamil Nadu",
+    postalCode: "629204",
+    addressCountry: "IN",
+  };
+  data.areaServed = [
+    ...nearbyPlaces.map((name) => ({ "@type": "Place", name: `${name}, Kanyakumari` })),
+    { "@type": "AdministrativeArea", name: "Kanyakumari district, Tamil Nadu" },
+  ];
   return data;
 }
 

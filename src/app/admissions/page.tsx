@@ -13,7 +13,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "Admissions Open: Playgroup, Pre-KG, LKG, UKG",
-  description: "Admissions are open at Blueberry Kids School. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp.",
+  description: "Admissions are open at Blueberry Kids School, Ammandivilai, Kanyakumari. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp.",
   path: "/admissions/",
 });
 

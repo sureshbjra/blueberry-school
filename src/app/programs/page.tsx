@@ -13,7 +13,7 @@ import { programs } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta({
   title: "Playgroup, Pre-KG, LKG & UKG Programs",
-  description: "Preschool programs for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry.",
+  description: "Preschool programs in Ammandivilai for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry.",
   path: "/programs/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "Children learning with their teacher at Blueberry Kids School" },
 });
 

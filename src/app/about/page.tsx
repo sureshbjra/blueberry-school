@@ -12,7 +12,7 @@ import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
   title: "About Our Play School",
-  description: "Meet Blueberry Kids School: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence.",
+  description: "Meet Blueberry Kids School in Ammandivilai, Kanyakumari: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence.",
   path: "/about/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "A teacher with children in a Blueberry classroom" },
 });
 

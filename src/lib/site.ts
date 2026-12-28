@@ -9,7 +9,7 @@ export const site = {
   address: "", // to be added
   hours: "", // to be added, e.g. "Mon – Sat, 9:00 AM – 1:00 PM"
   // Town or area for search results, e.g. "Nagercoil". Leave empty until the school confirms it.
-  area: "",
+  area: "Ammandivilai",
 };
 
 export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
