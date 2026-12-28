@@ -19,7 +19,7 @@ export default function ContactPage() {
   ];
   return (
     <>
-      <PageHero title="Contact" highlight="Us" text="We'd love to hear from you. Call, WhatsApp or email us anytime." />
+      <PageHero title="Contact" highlight="Us" text="We'd love to hear from you. Call, WhatsApp or email us anytime." image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-5 md:grid-cols-3">

@@ -38,7 +38,7 @@ const faqs = [
 export default function AdmissionsPage() {
   return (
     <>
-      <PageHero title="Admissions" highlight="Open" text="Give your child a joyful start. Here's how to join Blueberry Kids School." />
+      <PageHero title="Admissions" highlight="Open" text="Give your child a joyful start. Here's how to join Blueberry Kids School." image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <Reveal className="text-center">

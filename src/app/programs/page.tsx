@@ -25,7 +25,7 @@ const day = [
 export default function ProgramsPage() {
   return (
     <>
-      <PageHero title="Our" highlight="Programs" text="Age-appropriate programs for children from 2 to 6 years, built around play, care and joyful learning." />
+      <PageHero title="Our" highlight="Programs" text="Age-appropriate programs for children from 2 to 6 years, built around play, care and joyful learning." image="/images/school/classroom-teacher-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <ProgramCards />

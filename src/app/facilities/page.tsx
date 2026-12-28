@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function FacilitiesPage() {
   return (
     <>
-      <PageHero title="Our" highlight="Facilities" text="Everything your child needs to feel safe, happy and ready to learn every day." />
+      <PageHero title="Our" highlight="Facilities" text="Everything your child needs to feel safe, happy and ready to learn every day." image="/images/school/playground-seesaw-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageHero title="Photo" highlight="Gallery" text="A peek into happy days at Blueberry: learning, playing and growing together." />
+      <PageHero title="Photo" highlight="Gallery" text="A peek into happy days at Blueberry: learning, playing and growing together." image="/images/school/chess-1600.webp" />
       <SwipeStack />
       <GalleryGrid />
       <AdmissionCta />

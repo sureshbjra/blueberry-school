@@ -4,9 +4,27 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ChevronRight } from "lucide-react";
 
-export function PageHero({ title, highlight, text }: { title: string; highlight?: string; text: string }) {
+import { asset, srcSet } from "@/lib/utils";
+
+export function PageHero({ title, highlight, text, image }: { title: string; highlight?: string; text: string; image?: string }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-brand-purple to-brand-purple-light text-white">
+      {image && (
+        <>
+          <motion.img
+            src={asset(image.replace("-1600.webp", "-800.webp"))}
+            srcSet={srcSet(image)}
+            sizes="100vw"
+            alt=""
+            aria-hidden
+            initial={{ scale: 1.15 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 6, ease: "easeOut" }}
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-purple/90 via-brand-purple/80 to-brand-pink/60" />
+        </>
+      )}
       <Bubbles />
       <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14">
         <motion.nav

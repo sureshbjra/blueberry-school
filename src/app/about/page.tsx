@@ -27,7 +27,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="About" highlight="Us" text="A joyful and safe learning space where little ones learn, play and grow with care." />
+      <PageHero title="About" highlight="Us" text="A joyful and safe learning space where little ones learn, play and grow with care." image="/images/school/classroom-teacher-1600.webp" />
 
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16">
         <Reveal>
