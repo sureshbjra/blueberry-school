@@ -16,6 +16,7 @@ export function ProgramCards() {
           <Link href={`/programs/#${p.id}`} className="block h-full">
             <motion.div
               whileHover={{ y: -8, rotate: i % 2 ? 1.5 : -1.5 }}
+              whileTap={{ scale: 0.93, rotate: i % 2 ? -3 : 3 }}
               transition={{ type: "spring", stiffness: 300, damping: 18 }}
               className="flex h-full flex-col items-center rounded-3xl border border-brand-purple/10 bg-white px-3 py-5 text-center shadow-lg shadow-brand-purple/5 sm:py-6"
             >

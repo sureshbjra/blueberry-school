@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 
-import { FloatingWhatsApp } from "@/components/site/floating-contact";
+import { FloatingWhatsApp, ScrollProgress } from "@/components/site/floating-contact";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import "./globals.css";
@@ -27,7 +27,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} h-full scroll-smooth antialiased`}>
-      <body className="flex min-h-full flex-col overflow-x-hidden bg-[#faf8ff] font-sans">
+      <body className="flex min-h-full flex-col bg-[#faf8ff] pb-20 font-sans md:pb-0">
+        <ScrollProgress />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

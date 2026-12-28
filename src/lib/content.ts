@@ -5,7 +5,9 @@ import {
   Camera,
   GraduationCap,
   HeartPulse,
+  Music,
   Palette,
+  PartyPopper,
   School,
   Shapes,
   ShieldCheck,
@@ -155,11 +157,24 @@ export const reasons = [
   "Regular parent communication & progress updates",
 ];
 
-export const galleryPhotos = [
-  { src: "/images/slider/slide-1.jpg", alt: "Children smiling at the classroom table", tag: "Classroom" },
-  { src: "/images/slider/slide-2.jpg", alt: "Friends together in class", tag: "Friends" },
-  { src: "/images/playground.jpg", alt: "Children playing on the playground slide", tag: "Play time" },
-  { src: "/images/slider/slide-4.jpg", alt: "Children in Blueberry uniforms", tag: "Our kids" },
+// Gallery items. "photo" items are crops from the design image, kept at their real size
+// so they stay sharp. "art" items are colourful activity cards until real photos arrive.
+// To add a real photo: put it in public/images/gallery/ and add a { kind: "photo" } line.
+export type GalleryItem =
+  | { kind: "photo"; src: string; alt: string; tag: string; w: number; h: number }
+  | { kind: "art"; title: string; text: string; tag: string; icon: typeof Camera; color: string };
+
+export const galleryItems: GalleryItem[] = [
+  { kind: "photo", src: "/images/gallery/class-group.jpg", alt: "Children smiling together at the classroom table", tag: "Classroom", w: 1038, h: 435 },
+  { kind: "art", title: "Art & Craft", text: "Colours, clay and paper fun", tag: "Activities", icon: Palette, color: "from-pink-500 via-rose-400 to-orange-300" },
+  { kind: "photo", src: "/images/gallery/smile-girl.jpg", alt: "A happy girl in her Blueberry uniform", tag: "Our kids", w: 275, h: 370 },
+  { kind: "art", title: "Story Time", text: "Picture books and big imaginations", tag: "Activities", icon: BookOpen, color: "from-brand-purple via-violet-500 to-fuchsia-400" },
+  { kind: "photo", src: "/images/gallery/playground.jpg", alt: "Children playing on the playground slide", tag: "Play time", w: 310, h: 216 },
+  { kind: "art", title: "Music & Dance", text: "Rhymes, songs and happy feet", tag: "Activities", icon: Music, color: "from-amber-400 via-yellow-300 to-lime-300" },
+  { kind: "photo", src: "/images/gallery/friends.jpg", alt: "Friends sitting together in class", tag: "Classroom", w: 440, h: 380 },
+  { kind: "art", title: "Outdoor Play", text: "Running, jumping and fresh air", tag: "Play time", icon: Trees, color: "from-emerald-500 via-green-400 to-teal-300" },
+  { kind: "photo", src: "/images/gallery/smile-boy.jpg", alt: "A smiling boy in his Blueberry uniform", tag: "Our kids", w: 321, h: 395 },
+  { kind: "art", title: "Celebrations", text: "Festivals, birthdays and special days", tag: "Activities", icon: PartyPopper, color: "from-sky-500 via-cyan-400 to-emerald-300" },
 ];
 
 export const galleryIcon = Camera;

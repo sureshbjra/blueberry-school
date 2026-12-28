@@ -52,7 +52,7 @@ export default function AboutPage() {
           <div className="absolute -inset-3 rotate-2 rounded-[2rem] bg-gradient-to-br from-brand-yellow/40 to-brand-pink/30" />
           {/* Photo placeholder cut from the design. Replace with the school's own photo. */}
           <img
-            src={asset("/images/slider/slide-4.jpg")}
+            src={asset("/images/gallery/class-group.jpg")}
             alt="Children in Blueberry Kids School uniforms"
             className="relative aspect-video w-full rounded-[1.75rem] border-4 border-white object-cover shadow-xl"
           />

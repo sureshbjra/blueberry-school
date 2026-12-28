@@ -65,3 +65,17 @@
 [id] {
   scroll-margin-top: 6rem;
 }
+
+/* Never let decorations push the page sideways on phones */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Bigger, friendlier tap feedback on touch screens */
+@media (hover: none) {
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
