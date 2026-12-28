@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Phone, Send, Star } from "lucide-react";
 
 import { site } from "@/lib/site";
@@ -14,16 +15,7 @@ export function Hero() {
           Laptops: the photo on the right with the cloud on top of it. */}
       <div className="relative lg:min-h-[600px]">
         <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[78%]">
-          <motion.img
-            src={asset("/images/school/classroom-teacher-1600.webp")}
-            srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
-            sizes="(min-width: 1024px) 78vw, 100vw"
-            alt="A teacher working with children at a classroom table"
-            initial={{ scale: 1.06 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1.6, ease: "easeOut" }}
-            className="h-full w-full object-cover object-center"
-          />
+          <HeroPhotos />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#f4f0ff] to-transparent lg:hidden" />
         </div>
         <div className="absolute inset-0 hidden bg-gradient-to-r from-[#f4f0ff] via-[#f4f0ff]/70 via-30% to-transparent to-50% lg:block" />
@@ -100,5 +92,71 @@ function Cloud() {
         d="M90 60c20-45 85-55 120-25 30-35 105-30 125 15 50-10 95 25 90 75 45 20 55 80 25 115 20 45-15 100-70 95-25 40-95 50-130 15-40 30-110 25-135-20-55 5-95-45-75-95-40-30-30-100 25-115 5-25 20-50 45-60z"
       />
     </svg>
+  );
+}
+
+const heroPhotos = [
+  { src: "/images/school/classroom-teacher-1600.webp", alt: "A teacher working with children at a classroom table" },
+  { src: "/images/school/playground-seesaw-1600.webp", alt: "Children playing on the see-saw in the school playground" },
+  { src: "/images/school/school-entrance-1600.webp", alt: "Children walking hand in hand outside the school building" },
+  { src: "/images/school/chess-1600.webp", alt: "Children playing chess in the classroom" },
+];
+
+// The 4 school photos take turns in the banner, changing every 2 seconds.
+// It pauses while a finger or mouse is on the photo, and stays still for people who turn off motion.
+function HeroPhotos() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (paused || reduce) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % heroPhotos.length), 2000);
+    return () => clearInterval(timer);
+  }, [paused, reduce]);
+
+  const photo = heroPhotos[index];
+
+  return (
+    <div
+      className="absolute inset-0"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      {/* Load every photo once so each change is instant */}
+      <div aria-hidden className="hidden">
+        {heroPhotos.map((p) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={p.src} src={asset(p.src)} srcSet={srcSet(p.src)} sizes="(min-width: 1024px) 78vw, 100vw" alt="" />
+        ))}
+      </div>
+      <AnimatePresence initial={false}>
+        <motion.img
+          key={photo.src}
+          src={asset(photo.src)}
+          srcSet={srcSet(photo.src)}
+          sizes="(min-width: 1024px) 78vw, 100vw"
+          alt={photo.alt}
+          initial={{ opacity: 0, scale: 1.06 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ opacity: { duration: 0.7 }, scale: { duration: 2.2, ease: "easeOut" } }}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </AnimatePresence>
+      <div className="absolute bottom-16 right-4 z-10 flex gap-1.5 sm:bottom-28 lg:bottom-6 lg:right-6">
+        {heroPhotos.map((p, i) => (
+          <button
+            key={p.src}
+            type="button"
+            aria-label={`Show photo ${i + 1}`}
+            onClick={() => setIndex(i)}
+            className={`h-2.5 rounded-full shadow transition-all ${i === index ? "w-7 bg-brand-yellow" : "w-2.5 bg-white/80 hover:bg-white"}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
