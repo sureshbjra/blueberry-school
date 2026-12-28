@@ -23,6 +23,7 @@
 }
 
 @theme inline {
+  --animate-marquee: marquee 22s linear infinite;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -97,3 +98,5 @@ html:has(body[data-scroll-locked]) {
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
