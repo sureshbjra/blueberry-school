@@ -18,7 +18,7 @@ const slides = [
 
 const AUTOPLAY_MS = 5000;
 
-export function Slider() {
+export function Slider({ title = true }: { title?: boolean }) {
   const [[index, dir], setState] = useState<[number, number]>([0, 1]);
   const [paused, setPaused] = useState(false);
 
@@ -35,16 +35,18 @@ export function Slider() {
   const slide = slides[index];
 
   return (
-    <section id="gallery" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-      <Reveal>
-        <h2 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
-          Life at <span className="text-brand-pink">Blueberry</span>
-        </h2>
-      </Reveal>
+    <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-20">
+      {title && (
+        <Reveal className="mb-6 text-center sm:mb-8">
+          <h2 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
+            Life at <span className="text-brand-pink">Blueberry</span>
+          </h2>
+        </Reveal>
+      )}
 
-      <Reveal delay={0.1} className="mt-8">
+      <Reveal delay={0.1}>
         <div
-          className="relative aspect-video overflow-hidden rounded-3xl bg-brand-lilac shadow-xl shadow-brand-purple/15"
+          className="relative aspect-[4/3] overflow-hidden rounded-3xl sm:aspect-video bg-brand-lilac shadow-xl shadow-brand-purple/15"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           aria-roledescription="carousel"
@@ -84,7 +86,7 @@ export function Slider() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.4 }}
-              className="pointer-events-none absolute bottom-12 left-6 font-display text-xl font-bold text-white sm:bottom-14 sm:left-8 sm:text-3xl"
+              className="pointer-events-none absolute bottom-11 left-5 right-16 font-display text-lg font-bold text-white sm:bottom-14 sm:left-8 sm:text-3xl"
             >
               {slide.caption}
             </motion.p>
@@ -94,7 +96,7 @@ export function Slider() {
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous slide"
-            className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brand-purple shadow-lg transition hover:scale-110 hover:bg-white"
+            className="absolute left-2 top-1/2 grid size-10 sm:left-3 sm:size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brand-purple shadow-lg transition hover:scale-110 hover:bg-white"
           >
             <ChevronLeft className="size-6" />
           </button>
@@ -102,7 +104,7 @@ export function Slider() {
             type="button"
             onClick={() => go(1)}
             aria-label="Next slide"
-            className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brand-purple shadow-lg transition hover:scale-110 hover:bg-white"
+            className="absolute right-2 top-1/2 grid size-10 sm:right-3 sm:size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-brand-purple shadow-lg transition hover:scale-110 hover:bg-white"
           >
             <ChevronRight className="size-6" />
           </button>

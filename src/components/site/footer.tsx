@@ -1,12 +1,14 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 
 import { Logo } from "@/components/site/logo";
-import { site } from "@/lib/site";
+import { programs } from "@/lib/content";
+import { nav, site } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer id="contact" className="bg-brand-ink text-white">
-      <div id="admissions" className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
+    <footer className="bg-brand-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <Logo light />
           <p className="mt-4 max-w-xs text-white/75">
@@ -14,31 +16,54 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <h3 className="font-display text-xl font-bold">Contact</h3>
-          <ul className="mt-4 space-y-3 text-white/80">
-            <li className="flex items-center gap-3">
-              <Phone className="size-5 text-brand-yellow" />
-              <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail className="size-5 text-brand-yellow" /> Email address to be added
-            </li>
-            <li className="flex items-center gap-3">
-              <MapPin className="size-5 text-brand-yellow" /> School address to be added
-            </li>
+          <h3 className="font-display text-xl font-bold">Quick Links</h3>
+          <ul className="mt-4 grid grid-cols-2 gap-2 text-white/80 sm:grid-cols-1">
+            {nav.map((n) => (
+              <li key={n.label}>
+                <Link href={n.href} className="hover:text-white">
+                  {n.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
           <h3 className="font-display text-xl font-bold">Programs</h3>
           <ul className="mt-4 space-y-2 text-white/80">
-            <li>Playgroup (2 – 3 Years)</li>
-            <li>Pre-KG (3 – 4 Years)</li>
-            <li>LKG (4 – 5 Years)</li>
-            <li>UKG (5 – 6 Years)</li>
+            {programs.map((p) => (
+              <li key={p.id}>
+                <Link href={`/programs/#${p.id}`} className="hover:text-white">
+                  {p.name} ({p.age})
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="font-display text-xl font-bold">Contact</h3>
+          <ul className="mt-4 space-y-3 text-white/80">
+            <li className="flex items-center gap-3">
+              <Phone className="size-5 shrink-0 text-brand-yellow" />
+              <a href={site.phoneHref} className="hover:text-white">{site.phone}</a>
+            </li>
+            <li className="flex items-center gap-3">
+              <Mail className="size-5 shrink-0 text-brand-yellow" />
+              <a href={`mailto:${site.email}`} className="break-all hover:text-white">{site.email}</a>
+            </li>
+            <li className="flex items-start gap-3">
+              <MapPin className="mt-0.5 size-5 shrink-0 text-brand-yellow" />
+              {site.address || "School address to be added"}
+            </li>
+            {site.hours && (
+              <li className="flex items-start gap-3">
+                <Clock className="mt-0.5 size-5 shrink-0 text-brand-yellow" />
+                {site.hours}
+              </li>
+            )}
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-sm text-white/60">
+      <div className="border-t border-white/10 px-4 py-5 text-center text-sm text-white/60">
         © {new Date().getFullYear()} {site.name}. All rights reserved.
       </div>
     </footer>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 
@@ -21,7 +23,7 @@ export function BerryMark({ className }: { className?: string }) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <a href="#home" className="flex items-center gap-2" aria-label={site.name}>
+    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={site.name}>
       <BerryMark className="size-11 sm:size-12" />
       <span className="flex flex-col leading-none">
         <span className={cn("font-display text-xl font-bold sm:text-2xl", light ? "text-white" : "text-brand-purple")}>
@@ -32,6 +34,6 @@ export function Logo({ light = false }: { light?: boolean }) {
           {site.tagline}
         </span>
       </span>
-    </a>
+    </Link>
   );
 }

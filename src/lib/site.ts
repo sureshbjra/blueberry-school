@@ -1,26 +1,42 @@
-// Placeholder details taken from the design. Replace with the school's real details.
+// School details. Items marked "to be added" are placeholders: replace them with the real details.
 export const site = {
   name: "Blueberry Kids School",
   tagline: "Learn • Play • Grow",
-  phone: "+91 98765 43210",
-  phoneHref: "tel:+919876543210",
+  phone: "+91 93842 40631",
+  phoneHref: "tel:+919384240631",
+  whatsapp: "919384240631",
+  email: "info@blueberryschool.com",
+  address: "", // to be added
+  hours: "", // to be added, e.g. "Mon – Sat, 9:00 AM – 1:00 PM"
 };
 
-export const nav = [
-  { label: "Home", href: "#home" },
-  { label: "About Us", href: "#about" },
+export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+
+export const nav: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about/" },
   {
     label: "Programs",
-    href: "#programs",
+    href: "/programs/",
     children: [
-      { label: "Playgroup", href: "#programs" },
-      { label: "Pre-KG", href: "#programs" },
-      { label: "LKG", href: "#programs" },
-      { label: "UKG", href: "#programs" },
+      { label: "Playgroup (2 – 3 yrs)", href: "/programs/#playgroup" },
+      { label: "Pre-KG (3 – 4 yrs)", href: "/programs/#pre-kg" },
+      { label: "LKG (4 – 5 yrs)", href: "/programs/#lkg" },
+      { label: "UKG (5 – 6 yrs)", href: "/programs/#ukg" },
     ],
   },
-  { label: "Facilities", href: "#facilities" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Admissions", href: "#admissions" },
-  { label: "Contact", href: "#contact" },
+  { label: "Facilities", href: "/facilities/" },
+  { label: "Gallery", href: "/gallery/" },
+  { label: "Admissions", href: "/admissions/" },
+  { label: "Contact", href: "/contact/" },
 ];
+
+export function isActive(pathname: string, href: string) {
+  const p = pathname.replace(/\/+$/, "") || "/";
+  const h = href.replace(/\/+$/, "") || "/";
+  return h === "/" ? p === "/" : p.startsWith(h);
+}
+
+export function whatsappLink(text: string) {
+  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+}
