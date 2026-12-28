@@ -6,11 +6,11 @@ import { ChevronLeft, ChevronRight, Hand } from "lucide-react";
 
 import { ArtCard } from "@/components/site/art-card";
 import { galleryItems, type GalleryItem } from "@/lib/content";
-import { asset } from "@/lib/utils";
+import { asset, srcSet } from "@/lib/utils";
 
 function Face({ item }: { item: GalleryItem }) {
   return item.kind === "photo" ? (
-    <img src={asset(item.src)} alt={item.alt} draggable={false} className="size-full object-cover" />
+    <img src={asset(item.src)} srcSet={srcSet(item.src)} sizes="320px" alt={item.alt} draggable={false} className="size-full object-cover" />
   ) : (
     <ArtCard item={item} />
   );

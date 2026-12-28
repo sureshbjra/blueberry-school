@@ -157,14 +157,19 @@ export const reasons = [
   "Regular parent communication & progress updates",
 ];
 
-// Gallery items. "photo" items are crops from the design image, kept at their real size
-// so they stay sharp. "art" items are colourful activity cards until real photos arrive.
-// To add a real photo: put it in public/images/gallery/ and add a { kind: "photo" } line.
+// Gallery items. The first four are the school photos from Suresh (public/images/school/,
+// WebP in 1600 and 800 widths). The other photos are small crops from the design image, kept
+// at their real size. "art" items are colourful activity cards.
+// To add a photo: save name-1600.webp and name-800.webp in public/images/school/ and add a line.
 export type GalleryItem =
   | { kind: "photo"; src: string; alt: string; tag: string; w: number; h: number }
   | { kind: "art"; title: string; text: string; tag: string; icon: typeof Camera; color: string };
 
 export const galleryItems: GalleryItem[] = [
+  { kind: "photo", src: "/images/school/classroom-teacher-1600.webp", alt: "A teacher working with children at the classroom table", tag: "Classroom", w: 1600, h: 900 },
+  { kind: "photo", src: "/images/school/playground-seesaw-1600.webp", alt: "Children on the see-saw and slide in the school playground", tag: "Play time", w: 1600, h: 899 },
+  { kind: "photo", src: "/images/school/school-entrance-1600.webp", alt: "Children walking hand in hand outside the school building", tag: "Our school", w: 1600, h: 900 },
+  { kind: "photo", src: "/images/school/chess-1600.webp", alt: "Children playing chess in class", tag: "Activities", w: 1600, h: 1067 },
   { kind: "photo", src: "/images/gallery/class-group.jpg", alt: "Children smiling together at the classroom table", tag: "Classroom", w: 1038, h: 435 },
   { kind: "art", title: "Art & Craft", text: "Colours, clay and paper fun", tag: "Activities", icon: Palette, color: "from-pink-500 via-rose-400 to-orange-300" },
   { kind: "photo", src: "/images/gallery/smile-girl.jpg", alt: "A happy girl in her Blueberry uniform", tag: "Our kids", w: 275, h: 370 },

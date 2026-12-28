@@ -4,7 +4,7 @@ import { AdmissionCta } from "@/components/site/cta";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { facilities } from "@/lib/content";
-import { asset } from "@/lib/utils";
+import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Facilities",
@@ -37,9 +37,10 @@ export default function FacilitiesPage() {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 sm:px-6 lg:grid-cols-2">
         <Reveal className="relative">
           <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-gradient-to-br from-green-200 to-brand-lilac" />
-          {/* Photo placeholder cut from the design. Replace with the school's own photo. */}
           <img
-            src={asset("/images/playground.jpg")}
+            src={asset("/images/school/playground-seesaw-1600.webp")}
+            srcSet={srcSet("/images/school/playground-seesaw-1600.webp")}
+            sizes="(min-width: 1024px) 50vw, 100vw"
             alt="Children playing on the school playground"
             className="relative aspect-[4/3] w-full rounded-[1.75rem] border-4 border-white object-cover shadow-xl"
           />

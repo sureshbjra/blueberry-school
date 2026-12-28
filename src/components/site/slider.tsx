@@ -7,16 +7,22 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ArtCard } from "@/components/site/art-card";
 import { Reveal } from "@/components/site/reveal";
 import { galleryItems, type GalleryItem } from "@/lib/content";
-import { asset, cn } from "@/lib/utils";
+import { asset, cn, srcSet } from "@/lib/utils";
 
 // Slides: one sharp photo from the design plus activity cards. To use real photos, add them
 // to public/images/gallery/ and list them in galleryItems in src/lib/content.ts.
 const pick = [
-  "/images/gallery/class-group.jpg",
-  "Story Time",
-  "Art & Craft",
-  "Music & Dance",
+  "/images/school/school-entrance-1600.webp",
+  "/images/school/classroom-teacher-1600.webp",
+  "/images/school/playground-seesaw-1600.webp",
+  "/images/school/chess-1600.webp",
 ];
+const captions: Record<string, string> = {
+  "/images/school/school-entrance-1600.webp": "Welcome to our school",
+  "/images/school/classroom-teacher-1600.webp": "Learning together in class",
+  "/images/school/playground-seesaw-1600.webp": "Fun in the playground",
+  "/images/school/chess-1600.webp": "Thinking games every week",
+};
 const slides = pick
   .map((k) =>
     galleryItems.find((it) =>
@@ -27,7 +33,7 @@ const slides = pick
   .map((it) => ({
     item: it,
     key: it.kind === "photo" ? it.src : it.title,
-    caption: it.kind === "photo" ? "Happy faces in our classroom" : "",
+    caption: it.kind === "photo" ? (captions[it.src] ?? "") : "",
   }));
 
 const AUTOPLAY_MS = 5000;
@@ -99,6 +105,8 @@ export function Slider({ title = true }: { title?: boolean }) {
               {slide.item.kind === "photo" ? (
                 <img
                   src={asset(slide.item.src)}
+                  srcSet={srcSet(slide.item.src)}
+                  sizes="(min-width: 1024px) 1024px, 100vw"
                   alt={slide.item.alt}
                   draggable={false}
                   className="size-full object-cover"

@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
 import { ArtCard } from "@/components/site/art-card";
 import { galleryItems, type GalleryItem } from "@/lib/content";
-import { asset, cn } from "@/lib/utils";
+import { asset, cn, srcSet } from "@/lib/utils";
 
 const keyOf = (it: GalleryItem) => (it.kind === "photo" ? it.src : it.title);
 
@@ -47,6 +47,8 @@ function Tile({ item, index, onOpen }: { item: GalleryItem; index: number; onOpe
         <>
           <img
             src={asset(item.src)}
+            srcSet={srcSet(item.src)}
+            sizes="(min-width: 1024px) 33vw, 50vw"
             alt={item.alt}
             width={item.w}
             height={item.h}
@@ -174,6 +176,8 @@ export function GalleryGrid() {
                   {current.kind === "photo" ? (
                     <img
                       src={asset(current.src)}
+                      srcSet={srcSet(current.src)}
+                      sizes="(min-width: 768px) 768px, 100vw"
                       alt={current.alt}
                       draggable={false}
                       className="mx-auto max-h-[65vh] w-full rounded-2xl object-contain"
@@ -204,7 +208,7 @@ export function GalleryGrid() {
                   className={cn("size-14 shrink-0 overflow-hidden rounded-xl border-2 transition", i === open ? "scale-110 border-brand-yellow" : "border-transparent opacity-60")}
                   aria-label={`Show ${it.kind === "photo" ? it.alt : it.title}`}
                 >
-                  {it.kind === "photo" ? <img src={asset(it.src)} alt="" className="size-full object-cover" /> : <span className={cn("block size-full bg-gradient-to-br", it.color)} />}
+                  {it.kind === "photo" ? <img src={asset(it.src.replace("-1600.webp", "-800.webp"))} alt="" className="size-full object-cover" /> : <span className={cn("block size-full bg-gradient-to-br", it.color)} />}
                 </button>
               ))}
             </div>

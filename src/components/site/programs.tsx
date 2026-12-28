@@ -75,10 +75,9 @@ export function ProgramsAndWhy() {
           </div>
         </div>
         <Reveal delay={0.2} className="mx-auto w-full max-w-sm sm:w-72">
-          {/* Photo placeholder cut from the design. Replace with the school's own photo. */}
           <img
-            src={asset("/images/playground.jpg")}
-            alt="Children playing on the school playground slide"
+            src={asset("/images/school/playground-seesaw-800.webp")}
+            alt="Children playing on the see-saw in the school playground"
             className="aspect-[4/3] w-full rotate-2 rounded-3xl border-4 border-white object-cover shadow-xl transition-transform hover:rotate-0 hover:scale-[1.03]"
           />
         </Reveal>

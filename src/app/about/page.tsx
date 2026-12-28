@@ -5,7 +5,7 @@ import { AdmissionCta } from "@/components/site/cta";
 import { PageHero } from "@/components/site/page-hero";
 import { WhyList } from "@/components/site/programs";
 import { Reveal } from "@/components/site/reveal";
-import { asset } from "@/lib/utils";
+import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -50,10 +50,11 @@ export default function AboutPage() {
         </Reveal>
         <Reveal delay={0.15} className="relative">
           <div className="absolute -inset-3 rotate-2 rounded-[2rem] bg-gradient-to-br from-brand-yellow/40 to-brand-pink/30" />
-          {/* Photo placeholder cut from the design. Replace with the school's own photo. */}
           <img
-            src={asset("/images/gallery/class-group.jpg")}
-            alt="Children in Blueberry Kids School uniforms"
+            src={asset("/images/school/school-entrance-1600.webp")}
+            srcSet={srcSet("/images/school/school-entrance-1600.webp")}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            alt="Children walking outside the Blueberry Kids School building"
             className="relative aspect-video w-full rounded-[1.75rem] border-4 border-white object-cover shadow-xl"
           />
         </Reveal>
