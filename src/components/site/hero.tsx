@@ -10,23 +10,27 @@ import { asset, srcSet } from "@/lib/utils";
 export function Hero() {
   return (
     <section id="home" className="relative overflow-hidden bg-gradient-to-b from-[#f4f0ff] to-[#faf8ff]">
-      {/* Same look on every screen: the photo with the white cloud on top */}
-      <div className="relative min-h-[620px] sm:min-h-[600px]">
-        <motion.img
-          src={asset("/images/school/classroom-teacher-1600.webp")}
-          srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
-          sizes="(min-width: 1024px) 78vw, 100vw"
-          alt="A teacher working with children at a classroom table"
-          initial={{ scale: 1.06 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 1.6, ease: "easeOut" }}
-          className="absolute inset-0 h-full w-full object-cover object-[70%_center] lg:left-auto lg:w-[78%] lg:object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#f4f0ff]/20 via-transparent to-[#f4f0ff]/60 lg:bg-gradient-to-r lg:from-[#f4f0ff] lg:via-[#f4f0ff]/70 lg:via-30% lg:to-transparent lg:to-50%" />
-        <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-12 sm:min-h-[600px] sm:px-6 lg:py-20">
+      {/* Phones: the full photo on top and the white cloud overlapping its lower edge.
+          Laptops: the photo on the right with the cloud on top of it. */}
+      <div className="relative lg:min-h-[600px]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[78%]">
+          <motion.img
+            src={asset("/images/school/classroom-teacher-1600.webp")}
+            srcSet={srcSet("/images/school/classroom-teacher-1600.webp")}
+            sizes="(min-width: 1024px) 78vw, 100vw"
+            alt="A teacher working with children at a classroom table"
+            initial={{ scale: 1.06 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 1.6, ease: "easeOut" }}
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#f4f0ff] to-transparent lg:hidden" />
+        </div>
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-[#f4f0ff] via-[#f4f0ff]/70 via-30% to-transparent to-50% lg:block" />
+        <div className="relative mx-auto -mt-14 flex max-w-7xl items-center px-5 pb-14 sm:-mt-24 sm:px-6 lg:mt-0 lg:min-h-[600px] lg:py-20">
           <motion.div
-            initial={{ opacity: 0, x: -40, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 30, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="relative mx-auto w-full max-w-[26rem] sm:max-w-lg lg:mx-0"
           >
