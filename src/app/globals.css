@@ -91,3 +91,9 @@ body {
 .sheet-overlay[data-state="open"] { animation: fade-in 0.3s ease-out; }
 .sheet-overlay[data-state="closed"] { animation: fade-out 0.2s ease-in; }
 .pop-in[data-state="open"] { animation: pop 0.18s ease-out; }
+
+/* While a menu or pop-up is open, the page itself must not scroll (touch phones too) */
+html:has(body[data-scroll-locked]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

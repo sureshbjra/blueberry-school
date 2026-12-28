@@ -27,9 +27,9 @@ function Calendar({ className, classNames, showOutsideDays = true, captionLayout
         dropdown: "absolute inset-0 cursor-pointer opacity-0",
         month_grid: "w-full border-collapse",
         weekdays: "flex",
-        weekday: "w-[--cell] text-center text-xs font-bold uppercase text-brand-purple-light",
+        weekday: "w-(--cell) text-center text-xs font-bold uppercase text-brand-purple-light",
         week: "mt-1 flex w-full",
-        day: "relative size-[--cell] p-0 text-center",
+        day: "relative size-(--cell) p-0 text-center",
         day_button:
           "grid size-full place-items-center rounded-full text-sm font-semibold text-brand-ink transition hover:bg-brand-lilac active:scale-90 aria-selected:bg-gradient-to-br aria-selected:from-brand-purple aria-selected:to-brand-pink aria-selected:text-white aria-selected:shadow-md",
         today: "[&>button]:ring-2 [&>button]:ring-brand-yellow",

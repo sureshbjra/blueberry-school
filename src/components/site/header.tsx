@@ -96,7 +96,7 @@ export function Header() {
                 <SheetTitle className="relative text-2xl text-white">Blueberry Kids School</SheetTitle>
                 <SheetDescription className="relative mt-1 text-white/80">Learn, Play and Grow</SheetDescription>
               </div>
-              <nav aria-label="Mobile" className="-mt-4 flex-1 overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-white px-4 pb-6 pt-5">
+              <nav aria-label="Mobile" className="-mt-4 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[1.75rem] bg-white px-4 pb-6 pt-5">
                 <div className="flex flex-col gap-1.5">
                   {nav.map((item, i) => {
                     const active = isActive(pathname, item.href);
