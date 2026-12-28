@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { CheckCircle2, Send } from "lucide-react";
 
@@ -8,10 +11,11 @@ import { ProgramCards } from "@/components/site/programs";
 import { Reveal } from "@/components/site/reveal";
 import { programs } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Programs",
-  description: "Playgroup, Pre-KG, LKG and UKG programs at Blueberry Kids School for children aged 2 to 6 years.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Playgroup, Pre-KG, LKG & UKG Programs",
+  description: "Preschool programs for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry.",
+  path: "/programs/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "Children learning with their teacher at Blueberry Kids School" },
+});
 
 const day = [
   { time: "Arrival", text: "Warm welcome, free play and settling in" },
@@ -25,6 +29,7 @@ const day = [
 export default function ProgramsPage() {
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd("Programs", "/programs/")} />
       <PageHero title="Our" highlight="Programs" text="Age-appropriate programs for children from 2 to 6 years, built around play, care and joyful learning." image="/images/school/classroom-teacher-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

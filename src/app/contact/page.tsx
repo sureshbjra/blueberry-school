@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { EnquiryForm } from "@/components/site/enquiry-form";
@@ -6,10 +9,11 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { site, whatsappLink } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Call, WhatsApp or email Blueberry Kids School.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Contact Us & Book a School Visit",
+  description: "Call or WhatsApp Blueberry Kids School on +91 93842 40631, or email info@blueberryschool.com, to ask about admissions or book a school visit.",
+  path: "/contact/",
+});
 
 export default function ContactPage() {
   const cards = [
@@ -19,6 +23,7 @@ export default function ContactPage() {
   ];
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd("Contact", "/contact/")} />
       <PageHero title="Contact" highlight="Us" text="We'd love to hear from you. Call, WhatsApp or email us anytime." image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">

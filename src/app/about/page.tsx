@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { BookHeart, Eye, HeartHandshake, Lightbulb, Smile, Sprout, Target } from "lucide-react";
 
 import { AdmissionCta } from "@/components/site/cta";
@@ -7,10 +10,11 @@ import { WhyList } from "@/components/site/programs";
 import { Reveal } from "@/components/site/reveal";
 import { asset, srcSet } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: "Learn about Blueberry Kids School, our mission, vision and how we help young children learn, play and grow.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "About Our Play School",
+  description: "Meet Blueberry Kids School: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence.",
+  path: "/about/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "A teacher with children in a Blueberry classroom" },
+});
 
 const pillars = [
   { icon: Lightbulb, title: "Learn", text: "Activity-based lessons that build language, numbers and thinking skills step by step.", color: "from-brand-purple to-brand-purple-light" },
@@ -27,6 +31,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd("About", "/about/")} />
       <PageHero title="About" highlight="Us" text="A joyful and safe learning space where little ones learn, play and grow with care." image="/images/school/classroom-teacher-1600.webp" />
 
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-16">

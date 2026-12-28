@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 
+import { JsonLd } from "@/components/site/json-ld";
+import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
+
 import { AdmissionCta } from "@/components/site/cta";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
 import { facilities } from "@/lib/content";
 import { asset, srcSet } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Facilities",
-  description: "Safe, clean and child-friendly facilities at Blueberry Kids School: classrooms, play area, CCTV, transport and more.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Safe Campus & Facilities",
+  description: "Bright classrooms, a safe play area, CCTV, clean washrooms and more. See the child-friendly facilities at Blueberry Kids School.",
+  path: "/facilities/", image: { url: "/images/school/playground-seesaw-1600.webp", alt: "Children on the see-saw in the Blueberry playground" },
+});
 
 export default function FacilitiesPage() {
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd("Facilities", "/facilities/")} />
       <PageHero title="Our" highlight="Facilities" text="Everything your child needs to feel safe, happy and ready to learn every day." image="/images/school/playground-seesaw-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
