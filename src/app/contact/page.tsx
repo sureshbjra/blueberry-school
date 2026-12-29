@@ -11,7 +11,7 @@ import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "Contact Us & Book a School Visit in Ammandivilai",
-  description: "Call or WhatsApp Blueberry Kids School, Ammandivilai, on +91 93842 40631, or email info@blueberryschool.com, to ask about admissions or book a school visit.",
+  description: "Call or WhatsApp Blueberry Kids School, Ammandivilai, on +91 93847 40631, or email admission@blueberryschool.in, to ask about admissions or book a school visit.",
   path: "/contact/",
 });
 

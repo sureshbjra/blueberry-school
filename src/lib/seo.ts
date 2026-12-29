@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { site } from "@/lib/site";
 
-// Public address of the live site (GitHub Pages). Change this when the school gets its own domain.
-export const SITE_URL = "https://sureshbjra.github.io/blueberry-school";
+// Official public address of the live site. The GitHub Pages copy also points search engines here.
+export const SITE_URL = "https://blueberryschool.in";
 
 export const url = (path = "/") => `${SITE_URL}${path}`;
 

@@ -6,11 +6,11 @@ import { MessageCircle, Phone, Sparkles, Star } from "lucide-react";
 
 import { site, whatsappLink } from "@/lib/site";
 
-// Moving notice at the very top of every page for the 2026-27 admissions.
+// Moving notice at the very top of every page for the 2027-28 admissions.
 // The text runs right to left in a seamless loop; it pauses on hover or touch
 // and stays still for visitors who ask for reduced motion.
 const items = [
-  { strong: "Admissions Open", accent: "2026-27" },
+  { strong: "Admissions Open", accent: "2027-28" },
   { strong: "Playgroup · Pre-KG · LKG · UKG" },
   { strong: "Call", accent: site.phone },
   { strong: "Book a school visit today" },
@@ -38,13 +38,13 @@ function Run({ hidden = false }: { hidden?: boolean }) {
 }
 
 export function AdmissionBar() {
-  const whatsapp = whatsappLink("Hello Blueberry Kids School, I would like to know about admissions for 2026-27.");
+  const whatsapp = whatsappLink("Hello Blueberry Kids School, I would like to know about admissions for 2027-28.");
   return (
     <div className="relative z-[51] bg-gradient-to-r from-brand-pink via-brand-purple to-brand-purple-light text-white">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-2 py-1.5 sm:gap-3 sm:px-6 sm:py-2">
         <Link
           href="/admissions/"
-          aria-label="Admissions open for 2026-27. See admissions"
+          aria-label="Admissions open for 2027-28. See admissions"
           className="group relative min-w-0 flex-1 overflow-hidden text-sm [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] sm:text-base"
         >
           <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused] motion-reduce:animate-none">
