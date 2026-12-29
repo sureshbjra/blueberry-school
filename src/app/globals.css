@@ -100,3 +100,64 @@ html:has(body[data-scroll-locked]) {
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---------- Motion ----------
+   Everything below animates only transform and opacity, so the graphics chip does the
+   work and pages stay smooth on low-cost phones. */
+
+/* Blocks marked data-reveal fade up as they scroll into view (see reveal.tsx). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-shown]) { opacity: 0; }
+  [data-reveal][data-shown] { animation: reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s) backwards; }
+}
+@keyframes reveal { from { opacity: 0; transform: translate3d(0, var(--reveal-y, 24px), 0); } }
+
+.rise { animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.cloud-in { animation: cloud-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero-zoom { animation: hero-zoom 4s ease-out backwards; }
+.bar-in { animation: bar-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s backwards; }
+.pop-up { animation: pop-up 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s backwards; }
+.menu-item { animation: menu-item 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.fade-up { animation: fade-up 0.3s ease-out; }
+.fade-only { animation: fade-in 0.25s ease-out; }
+.card-in { animation: card-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-next { animation: slide-next 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.slide-prev { animation: slide-prev 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.autoplay-bar { animation: autoplay-bar 5s linear; }
+.float { animation: float 4s ease-in-out infinite; }
+.wobble { animation: wobble 3s ease-in-out infinite; }
+.twinkle { animation: twinkle 3s ease-in-out infinite; }
+.nudge { animation: nudge 2s ease-in-out infinite; }
+
+@keyframes rise { from { transform: translate3d(0, 16px, 0); } }
+@keyframes cloud-in { from { transform: translate3d(0, 24px, 0) scale(0.95); } }
+@keyframes hero-zoom { from { transform: scale(1.08); } }
+@keyframes bar-in { from { transform: translate3d(0, 130%, 0); } }
+@keyframes pop-up { from { opacity: 0; transform: scale(0.4); } }
+@keyframes menu-item { from { opacity: 0; transform: translate3d(24px, 0, 0); } }
+@keyframes fade-up { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes card-in { from { opacity: 0.4; transform: translate3d(0, 14px, 0) scale(0.95); } }
+@keyframes slide-next { from { opacity: 0; transform: translate3d(80px, 0, 0); } }
+@keyframes slide-prev { from { opacity: 0; transform: translate3d(-80px, 0, 0); } }
+@keyframes autoplay-bar { from { transform: scaleX(0); } }
+@keyframes float { 50% { transform: translate3d(0, -10px, 0); } }
+@keyframes wobble { 33% { transform: translate3d(0, -5px, 0) rotate(-4deg); } 66% { transform: translate3d(0, -2px, 0) rotate(4deg); } }
+@keyframes twinkle { 50% { transform: rotate(15deg) scale(1.15); } }
+@keyframes nudge { 0%, 100% { transform: translate3d(-8px, 0, 0); } 50% { transform: translate3d(8px, 0, 0); } }
+
+/* Soft pulse around the big call button, drawn as a scaling layer instead of a changing shadow */
+.pulse-ring { position: relative; isolation: isolate; }
+.pulse-ring::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: inherit; animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.08, 1.4); } }
+
+/* Reading progress line at the top: run by the browser itself, no script */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { display: block; animation: autoplay-bar linear; animation-timeline: scroll(root); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto !important; }
+  .scroll-progress { display: none; }
+}

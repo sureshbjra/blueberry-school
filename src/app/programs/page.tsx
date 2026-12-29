@@ -12,9 +12,9 @@ import { Reveal } from "@/components/site/reveal";
 import { programs } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta({
-  title: "Playgroup, Pre-KG, LKG & UKG Programs",
-  description: "Preschool programs in Ammandivilai for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry.",
-  path: "/programs/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "Children learning with their teacher at Blueberry Kids School" },
+  title: "Playgroup, Pre-KG, LKG & UKG in Ammandivilai",
+  description: "Preschool programs in Ammandivilai for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry School.",
+  path: "/programs/",
 });
 
 const day = [
@@ -87,8 +87,7 @@ export default function ProgramsPage() {
           </Reveal>
           <ol className="relative mt-10 space-y-4 before:absolute before:bottom-4 before:left-5 before:top-4 before:w-0.5 before:bg-brand-lilac sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0 sm:before:hidden lg:grid-cols-3">
             {day.map((d, i) => (
-              <Reveal key={d.time} delay={i * 0.06}>
-                <li className="relative flex items-start gap-4 rounded-2xl border border-brand-purple/10 bg-[#faf8ff] p-4">
+              <Reveal as="li" key={d.time} delay={i * 0.06} className="relative flex items-start gap-4 rounded-2xl border border-brand-purple/10 bg-[#faf8ff] p-4">
                   <span className="relative z-10 grid size-10 shrink-0 place-items-center rounded-full bg-brand-purple font-display font-bold text-white">
                     {i + 1}
                   </span>
@@ -96,7 +95,6 @@ export default function ProgramsPage() {
                     <h3 className="font-display text-lg font-bold text-brand-ink">{d.time}</h3>
                     <p className="text-sm text-brand-ink/75">{d.text}</p>
                   </div>
-                </li>
               </Reveal>
             ))}
           </ol>

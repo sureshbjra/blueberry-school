@@ -11,9 +11,9 @@ import { Reveal } from "@/components/site/reveal";
 import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Our Play School",
+  title: "About Our Play School in Ammandivilai",
   description: "Meet Blueberry Kids School in Ammandivilai, Kanyakumari: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence.",
-  path: "/about/", image: { url: "/images/school/classroom-teacher-1600.webp", alt: "A teacher with children in a Blueberry classroom" },
+  path: "/about/",
 });
 
 const pillars = [
@@ -58,7 +58,9 @@ export default function AboutPage() {
           <img
             src={asset("/images/school/school-entrance-1600.webp")}
             srcSet={srcSet("/images/school/school-entrance-1600.webp")}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
+            loading="lazy"
+            decoding="async"
             alt="Children walking outside the Blueberry Kids School building"
             className="relative aspect-video w-full rounded-[1.75rem] border-4 border-white object-cover shadow-xl"
           />

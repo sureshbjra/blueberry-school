@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { site } from "@/lib/site";
+import { schoolMap, site } from "@/lib/site";
 
 // Official public address of the live site. The GitHub Pages copy also points search engines here.
 export const SITE_URL = "https://blueberryschool.in";
@@ -32,10 +32,12 @@ export const searchKeywords = [
   "best play school near me",
 ];
 
+// JPG, because some apps cannot show WebP in link previews.
 const shareImage = {
-  url: url("/images/school/school-entrance-1600.webp"),
-  width: 1600,
-  height: 900,
+  url: url("/images/share/blueberry-kids-school.jpg"),
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
   alt: "Children walking hand in hand outside Blueberry Kids School",
 };
 
@@ -43,16 +45,13 @@ export function pageMeta({
   title,
   description,
   path,
-  image,
   absolute = false,
 }: {
   title: string;
   description: string;
   path: string;
-  image?: { url: string; alt: string };
   absolute?: boolean;
 }): Metadata {
-  const img = image ? { url: url(image.url), width: 1600, height: 900, alt: image.alt } : shareImage;
   const fullTitle = absolute ? title : `${title} | ${site.name}`;
   return {
     title: absolute ? { absolute: title } : title,
@@ -65,9 +64,9 @@ export function pageMeta({
       url: url(path),
       title: fullTitle,
       description,
-      images: [img],
+      images: [shareImage],
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [img.url] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: shareImage.url, alt: shareImage.alt }] },
   };
 }
 
@@ -80,19 +79,21 @@ export function schoolJsonLd() {
     "@type": ["Preschool", "LocalBusiness"],
     "@id": url("/#school"),
     name: site.name,
-    alternateName: ["Blueberry School", "Blueberry Play School", "Blueberry Kindergarten"],
+    alternateName: [schoolMap.name, "Blueberry School", "Blueberry School Ammandivilai", "Blueberry Play School", "Blueberry Kindergarten"],
     slogan: "Learn, Play and Grow",
     description:
       "Blueberry Kids School is a play school and preschool in Ammandivilai, Kanyakumari, for children aged 2 to 6, with Playgroup, Pre-KG, LKG and UKG classes and play-based learning.",
     url: url("/"),
     logo: url("/icon-512.png"),
     image: [
+      shareImage.url,
       url("/images/school/school-entrance-1600.webp"),
       url("/images/school/classroom-teacher-1600.webp"),
       url("/images/school/playground-seesaw-1600.webp"),
     ],
     telephone: phone,
     email: site.email,
+    hasMap: schoolMap.directionsUrl,
     contactPoint: {
       "@type": "ContactPoint",
       telephone: phone,
@@ -134,6 +135,7 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: site.name,
+    alternateName: ["Blueberry School", schoolMap.name],
     url: url("/"),
     inLanguage: "en-IN",
     publisher: { "@id": url("/#school") },

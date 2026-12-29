@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
 import { ChevronDown, Menu, Phone, Send } from "lucide-react";
 
 import { Logo } from "@/components/site/logo";
@@ -24,7 +23,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-purple/10 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-brand-purple/10 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
         <Logo />
 
@@ -96,7 +95,7 @@ export function Header() {
                 <SheetTitle className="relative text-2xl text-white">Blueberry Kids School</SheetTitle>
                 <SheetDescription className="relative mt-1 text-white/80">Learn, Play and Grow</SheetDescription>
               </div>
-              <nav aria-label="Mobile" className="-mt-4 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[1.75rem] bg-white px-4 pb-6 pt-5">
+              <nav aria-label="Mobile" className="relative -mt-4 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[1.75rem] bg-white px-4 pb-6 pt-5">
                 <div className="flex flex-col gap-1.5">
                   {nav.map((item, i) => {
                     const active = isActive(pathname, item.href);
@@ -105,12 +104,7 @@ export function Header() {
                       active ? "bg-brand-purple text-white shadow-md shadow-brand-purple/25" : "text-brand-ink hover:bg-brand-lilac"
                     );
                     return (
-                      <motion.div
-                        key={item.label}
-                        initial={{ opacity: 0, x: 24 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.08 + 0.04 * i, ease: [0.22, 1, 0.36, 1] }}
-                      >
+                      <div key={item.label} className="menu-item" style={{ animationDelay: `${0.08 + 0.04 * i}s` }}>
                         {item.children ? (
                           <>
                             <div className="flex items-center gap-1.5">
@@ -129,12 +123,8 @@ export function Header() {
                                 <ChevronDown className={cn("size-5 transition-transform", progOpen && "rotate-180")} />
                               </button>
                             </div>
-                            <motion.div
-                              initial={false}
-                              animate={{ height: progOpen ? "auto" : 0, opacity: progOpen ? 1 : 0 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="ml-4 mt-1.5 flex flex-col gap-0.5 border-l-2 border-brand-pink/40 pl-3">
+                            <div className={cn("grid transition-[grid-template-rows,opacity,visibility] duration-300", progOpen ? "grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0")}>
+                              <div className="overflow-hidden"><div className="ml-4 mt-1.5 flex flex-col gap-0.5 border-l-2 border-brand-pink/40 pl-3">
                                 {item.children.map((c) => (
                                   <SheetClose asChild key={c.label}>
                                     <Link href={c.href} className="rounded-xl px-3 py-2.5 font-medium text-brand-ink hover:bg-brand-lilac hover:text-brand-purple">
@@ -142,8 +132,8 @@ export function Header() {
                                     </Link>
                                   </SheetClose>
                                 ))}
-                              </div>
-                            </motion.div>
+                              </div></div>
+                            </div>
                           </>
                         ) : (
                           <SheetClose asChild>
@@ -152,7 +142,7 @@ export function Header() {
                             </Link>
                           </SheetClose>
                         )}
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -181,14 +171,12 @@ export function Header() {
 
 function EnquireButton() {
   return (
-    <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-      <Link
-        href="/admissions/#enquire"
-        className="flex items-center justify-center gap-2 rounded-full bg-brand-purple px-5 py-3 font-bold text-white shadow-lg shadow-brand-purple/30"
-      >
-        <Send className="size-4 fill-white" />
-        Enquire Now
-      </Link>
-    </motion.div>
+    <Link
+      href="/admissions/#enquire"
+      className="flex items-center justify-center gap-2 rounded-full bg-brand-purple px-5 py-3 font-bold text-white shadow-lg shadow-brand-purple/30 transition-[scale] hover:scale-[1.04] active:scale-[0.97]"
+    >
+      <Send className="size-4 fill-white" />
+      Enquire Now
+    </Link>
   );
 }

@@ -9,9 +9,9 @@ import { PageHero } from "@/components/site/page-hero";
 import { SwipeStack } from "@/components/site/swipe-stack";
 
 export const metadata: Metadata = pageMeta({
-  title: "Photo Gallery",
-  description: "Photos of everyday life at Blueberry Kids School: classrooms, play time, games and fun with friends.",
-  path: "/gallery/", image: { url: "/images/school/chess-1600.webp", alt: "Children playing chess at Blueberry Kids School" },
+  title: "School Photo Gallery, Ammandivilai",
+  description: "Photos of everyday life at Blueberry School (BlueBerry Kids School), Ammandivilai: classrooms, play time, games and fun with friends.",
+  path: "/gallery/",
 });
 
 export default function GalleryPage() {

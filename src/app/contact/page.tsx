@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/site/json-ld";
@@ -28,28 +29,31 @@ export default function ContactPage() {
       <PageHero title="Contact" highlight="Us" text="We'd love to hear from you. Call, WhatsApp or email us anytime." image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {cards.map((c, i) => (
             <Reveal key={c.title} delay={i * 0.1}>
               <a
                 href={c.href}
                 target={c.external ? "_blank" : undefined}
                 rel={c.external ? "noopener noreferrer" : undefined}
-                className="group flex items-center gap-4 rounded-3xl border border-brand-purple/10 bg-white p-6 shadow-sm transition hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-purple/10 active:scale-[0.98]"
+                className="group flex items-center gap-3 rounded-3xl sm:gap-4 border border-brand-purple/10 bg-white p-5 shadow-sm sm:p-6 transition hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-purple/10 active:scale-[0.98]"
               >
-                <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-white transition group-hover:scale-110 group-hover:rotate-6 ${c.color}`}>
+                <span className={`grid size-12 shrink-0 place-items-center sm:size-14 rounded-2xl text-white transition group-hover:scale-110 group-hover:rotate-6 ${c.color}`}>
                   <c.icon className="size-7" />
                 </span>
                 <span className="min-w-0">
                   <span className="block font-display text-xl font-bold text-brand-ink">{c.title}</span>
-                  <span className="block break-words text-brand-ink/75">{c.value}</span>
+                  <span className="block break-words text-brand-ink/75">
+                    {/* On the narrowest phones a long email wraps after the @, not mid-word. */}
+                    {c.value.split("@").map((part, n) => (n ? <Fragment key={part}>@<wbr />{part}</Fragment> : part))}
+                  </span>
                 </span>
               </a>
             </Reveal>
           ))}
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2">
           <div>
             <Reveal>
               <h2 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">

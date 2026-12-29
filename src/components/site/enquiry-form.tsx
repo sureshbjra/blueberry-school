@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import { MessageCircle } from "lucide-react";
 
 import { programs } from "@/lib/content";
@@ -71,14 +70,12 @@ export function EnquiryForm() {
         <span className="text-sm font-bold text-brand-ink">Message</span>
         <textarea rows={3} value={form.message} onChange={set("message")} className={input} />
       </label>
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+      <button
         type="submit"
-        className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 font-bold text-white shadow-lg sm:col-span-2"
+        className="flex items-center justify-center gap-2 rounded-full bg-[#0f7f43] px-6 py-3.5 font-bold text-white shadow-lg transition-[scale] hover:scale-[1.02] active:scale-[0.98] sm:col-span-2"
       >
         <MessageCircle className="size-5" /> Send Enquiry on WhatsApp
-      </motion.button>
+      </button>
       <p className="text-center text-sm text-brand-ink/60 sm:col-span-2">
         Or call us on{" "}
         <a href={site.phoneHref} className="font-bold text-brand-purple">

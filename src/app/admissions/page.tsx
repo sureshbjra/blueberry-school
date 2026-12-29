@@ -81,7 +81,7 @@ export default function AdmissionsPage() {
           </ul>
           <p className="mt-5 rounded-2xl bg-brand-lilac p-4 text-sm text-brand-ink/80">
             The school office will confirm the full list at admission. Questions? Call{" "}
-            <a href={site.phoneHref} className="font-bold text-brand-purple">{site.phone}</a>.
+            <a href={site.phoneHref} className="whitespace-nowrap font-bold text-brand-purple">{site.phone}</a>.
           </p>
         </Reveal>
       </section>

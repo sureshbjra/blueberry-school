@@ -1,14 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChevronDown, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { programs } from "@/lib/content";
-import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+
+// The calendar is only downloaded when someone opens it.
+const Calendar = dynamic(() => import("@/components/ui/calendar").then((m) => m.Calendar), {
+  ssr: false,
+  loading: () => <div className="grid h-80 w-72 place-items-center font-bold text-brand-purple">Opening calendar…</div>,
+});
 
 // Rough guide only: age on 1 June of the coming school year, using the age bands shown on the site.
 const bands = [
@@ -71,9 +76,8 @@ export function ClassFinder() {
           />
         </PopoverContent>
       </Popover>
-      <AnimatePresence mode="wait">
         {result && (
-          <motion.div key={result.program?.id ?? "none"} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mt-5 rounded-2xl bg-white p-5 text-brand-ink">
+          <div key={result.program?.id ?? "none"} className="fade-up mt-5 rounded-2xl bg-white p-5 text-brand-ink">
             {result.program ? (
               <>
                 <p className="text-sm text-brand-ink/70">
@@ -89,9 +93,8 @@ export function ClassFinder() {
               <p className="text-brand-ink/80">Our classes are for children aged 2 to 6. Please call us and we&apos;ll guide you.</p>
             )}
             <p className="mt-3 text-xs text-brand-ink/60">This is a rough guide. The school will confirm the class at admission.</p>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -5,11 +5,12 @@ import { FloatingWhatsApp, ScrollProgress } from "@/components/site/floating-con
 import { Footer } from "@/components/site/footer";
 import { AdmissionBar } from "@/components/site/admission-bar";
 import { Header } from "@/components/site/header";
+import { RevealScript } from "@/components/site/reveal";
 import { JsonLd } from "@/components/site/json-ld";
 import { SITE_URL, schoolJsonLd, searchKeywords, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
+const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
 const body = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   description:
     "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for 2027-2028.",
   applicationName: "Blueberry Kids School",
-  keywords: ["Blueberry Kids School", "Blueberry School Ammandivilai", ...searchKeywords],
+  keywords: ["Blueberry School", "BlueBerry Kids School", "Blueberry School Ammandivilai", "Blueberry Kids School Ammandivilai", ...searchKeywords],
   formatDetection: { telephone: true, email: true },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   category: "education",
@@ -35,8 +36,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable} h-full scroll-smooth antialiased`}>
-      <body className="flex min-h-full flex-col bg-[#faf8ff] pb-20 font-sans md:pb-0">
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} h-full scroll-smooth antialiased`}>
+      <body className="flex min-h-full flex-col bg-[#faf8ff] font-sans">
         <JsonLd data={[schoolJsonLd(), websiteJsonLd()]} />
         <ScrollProgress />
         <AdmissionBar />
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <FloatingWhatsApp />
+        <RevealScript />
       </body>
     </html>
   );

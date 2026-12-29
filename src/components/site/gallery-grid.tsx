@@ -1,68 +1,61 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type PointerEvent } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
 import { ArtCard } from "@/components/site/art-card";
 import { galleryItems, type GalleryItem } from "@/lib/content";
+import { useSwipe } from "@/lib/use-swipe";
 import { asset, cn, srcSet } from "@/lib/utils";
 
 const keyOf = (it: GalleryItem) => (it.kind === "photo" ? it.src : it.title);
 
 function Tile({ item, index, onOpen }: { item: GalleryItem; index: number; onOpen: () => void }) {
-  // Gentle 3D tilt that follows the finger or mouse.
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 200, damping: 18 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 18 });
+  // Gentle 3D tilt that follows a mouse. Not used for touch, where it would fight with scrolling.
   const move = (e: PointerEvent<HTMLButtonElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
+    if (e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(700px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)`;
   };
-  const reset = () => {
-    mx.set(0);
-    my.set(0);
+  const reset = (e: PointerEvent<HTMLButtonElement>) => {
+    e.currentTarget.style.transform = "";
   };
   const tall = item.kind === "art" ? index % 3 === 1 : item.h > item.w;
 
   return (
-    <motion.button
-      layout
-      initial={{ opacity: 0, y: 30, scale: 0.92 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.85 }}
-      transition={{ type: "spring", stiffness: 260, damping: 24, delay: (index % 6) * 0.05 }}
-      whileTap={{ scale: 0.95 }}
+    <button
+      type="button"
       onPointerMove={move}
       onPointerLeave={reset}
-      onPointerUp={reset}
       onClick={onOpen}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 700 }}
-      className="group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl border-4 border-white bg-brand-lilac text-left shadow-md transition-shadow hover:shadow-xl hover:shadow-brand-purple/20 sm:mb-5"
+      style={{ animationDelay: `${(index % 6) * 0.04}s`, animationFillMode: "backwards" }}
+      className="card-in group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl border-4 border-white bg-brand-lilac text-left shadow-md transition-[transform,scale] duration-200 ease-out active:scale-95 hover:shadow-xl hover:shadow-brand-purple/20 sm:mb-5"
       aria-label={item.kind === "photo" ? `Open photo: ${item.alt}` : `Open ${item.title}`}
     >
       {item.kind === "photo" ? (
         <>
           <img
-            src={asset(item.src)}
+            src={asset(item.src.replace("-1600.webp", "-800.webp"))}
             srcSet={srcSet(item.src)}
             sizes="(min-width: 1024px) 33vw, 50vw"
             alt={item.alt}
             width={item.w}
             height={item.h}
             loading="lazy"
-            className={cn("w-full object-cover transition duration-700 group-hover:scale-110", tall ? "aspect-[3/4]" : "aspect-[4/3]")}
+            decoding="async"
+            className={cn("w-full object-cover transition-[scale] duration-500 group-hover:scale-105", tall ? "aspect-[3/4]" : "aspect-[4/3]")}
           />
           <span className="absolute inset-0 bg-gradient-to-t from-brand-ink/60 via-transparent to-transparent" />
           <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-brand-purple sm:bottom-3 sm:left-3">{item.tag}</span>
           <Expand className="absolute right-2 top-2 size-8 rounded-full bg-white/90 p-1.5 text-brand-purple sm:opacity-0 sm:transition sm:group-hover:opacity-100" />
         </>
       ) : (
-        <ArtCard item={item} className={tall ? "aspect-[3/4]" : "aspect-square"} />
+        <ArtCard item={item} className={tall ? "aspect-[3/4]" : "aspect-[4/5] min-[380px]:aspect-square"} />
       )}
-    </motion.button>
+    </button>
   );
 }
 
@@ -81,8 +74,11 @@ export function GalleryGrid() {
     [shown.length],
   );
 
+  const swipe = useSwipe((d) => step(-d));
+
+  const isOpen = open !== null;
   useEffect(() => {
-    if (open === null) return;
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
       if (e.key === "ArrowRight") step(1);
@@ -94,7 +90,7 @@ export function GalleryGrid() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, step]);
+  }, [isOpen, step]);
 
   const current = open !== null ? shown[open] : null;
 
@@ -108,12 +104,12 @@ export function GalleryGrid() {
             aria-selected={tag === t}
             onClick={() => setTag(t)}
             className={cn(
-              "relative shrink-0 rounded-full px-4 py-2 text-sm font-bold transition active:scale-95",
+              "relative shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition-[scale] active:scale-95",
               tag === t ? "text-white" : "bg-white text-brand-ink/75 shadow-sm hover:text-brand-purple",
             )}
           >
             {tag === t && (
-              <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-full bg-gradient-to-r from-brand-purple to-brand-pink" transition={{ type: "spring", bounce: 0.25, duration: 0.5 }} />
+              <span className="fade-only absolute inset-0 rounded-full bg-gradient-to-r from-brand-purple to-brand-pink" />
             )}
             <span className="relative">{t}</span>
           </button>
@@ -121,21 +117,15 @@ export function GalleryGrid() {
       </div>
 
       <div className="mt-8 columns-2 gap-3 sm:gap-5 lg:columns-3">
-        <AnimatePresence mode="popLayout">
           {shown.map((it, i) => (
-            <Tile key={keyOf(it)} item={it} index={i} onOpen={() => setOpen(i)} />
+            <Tile key={`${tag}-${keyOf(it)}`} item={it} index={i} onOpen={() => setOpen(i)} />
           ))}
-        </AnimatePresence>
       </div>
       <p className="mt-6 text-center text-sm text-brand-ink/60">Tap any picture to open it. More school photos are coming soon.</p>
 
-      <AnimatePresence>
         {current && open !== null && (
-          <motion.div
-            className="fixed inset-0 z-[70] flex flex-col bg-brand-ink/95 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
+            className="fade-only fixed inset-0 z-[70] flex h-dvh flex-col bg-brand-ink/95"
             role="dialog"
             aria-modal="true"
             aria-label={current.kind === "photo" ? current.alt : current.title}
@@ -144,34 +134,17 @@ export function GalleryGrid() {
               <span className="text-sm font-bold">
                 {open + 1} / {shown.length}
               </span>
-              <button onClick={() => setOpen(null)} className="grid size-11 place-items-center rounded-full bg-white text-brand-ink active:scale-90" aria-label="Close">
+              <button autoFocus onClick={() => setOpen(null)} className="grid size-11 place-items-center rounded-full bg-white text-brand-ink active:scale-90" aria-label="Close">
                 <X className="size-5" />
               </button>
             </div>
 
             <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4" onClick={() => setOpen(null)}>
-              <AnimatePresence initial={false} custom={dir} mode="popLayout">
-                <motion.div
+              <div
                   key={keyOf(current)}
-                  custom={dir}
-                  variants={{
-                    enter: (d: number) => ({ x: d * 300, opacity: 0, scale: 0.9, rotate: d * 4 }),
-                    center: { x: 0, opacity: 1, scale: 1, rotate: 0 },
-                    exit: (d: number) => ({ x: d * -300, opacity: 0, scale: 0.9, rotate: d * -4 }),
-                  }}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.7}
-                  onDragEnd={(_, info) => {
-                    if (info.offset.x < -60 || info.velocity.x < -400) step(1);
-                    else if (info.offset.x > 60 || info.velocity.x > 400) step(-1);
-                  }}
+                  {...swipe}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-3xl cursor-grab touch-pan-y active:cursor-grabbing"
+                  className={cn(dir > 0 ? "slide-next" : "slide-prev", "w-full max-w-3xl select-none cursor-grab touch-pan-y active:cursor-grabbing")}
                 >
                   {current.kind === "photo" ? (
                     <img
@@ -187,8 +160,7 @@ export function GalleryGrid() {
                     <ArtCard item={current} big className="mx-auto aspect-square max-h-[65vh] max-w-md rounded-3xl" />
                   )}
                   <p className="mt-4 text-center font-bold text-white">{current.kind === "photo" ? current.alt : current.title}</p>
-                </motion.div>
-              </AnimatePresence>
+                </div>
               <button onClick={(e) => { e.stopPropagation(); step(-1); }} className="absolute left-2 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand-purple sm:grid" aria-label="Previous">
                 <ChevronLeft className="size-6" />
               </button>
@@ -208,14 +180,13 @@ export function GalleryGrid() {
                   className={cn("size-14 shrink-0 overflow-hidden rounded-xl border-2 transition", i === open ? "scale-110 border-brand-yellow" : "border-transparent opacity-60")}
                   aria-label={`Show ${it.kind === "photo" ? it.alt : it.title}`}
                 >
-                  {it.kind === "photo" ? <img src={asset(it.src.replace("-1600.webp", "-800.webp"))} alt="" className="size-full object-cover" /> : <span className={cn("block size-full bg-gradient-to-br", it.color)} />}
+                  {it.kind === "photo" ? <img src={asset(it.src.replace("-1600.webp", "-480.webp"))} alt="" className="size-full object-cover" /> : <span className={cn("block size-full bg-gradient-to-br", it.color)} />}
                 </button>
               ))}
             </div>
             <p className="pb-4 text-center text-xs text-white/60 sm:hidden">Swipe left or right</p>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </section>
   );
 }

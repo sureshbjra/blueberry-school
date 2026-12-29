@@ -10,9 +10,9 @@ import { facilities } from "@/lib/content";
 import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
-  title: "Safe Campus & Facilities",
-  description: "Bright classrooms, a safe play area, CCTV, clean washrooms and more. See the child-friendly facilities at Blueberry Kids School.",
-  path: "/facilities/", image: { url: "/images/school/playground-seesaw-1600.webp", alt: "Children on the see-saw in the Blueberry playground" },
+  title: "Safe Campus & Facilities in Ammandivilai",
+  description: "Bright classrooms, a safe play area, CCTV, clean washrooms and more. See the child-friendly facilities at Blueberry School (BlueBerry Kids School), Ammandivilai.",
+  path: "/facilities/",
 });
 
 export default function FacilitiesPage() {
@@ -45,7 +45,9 @@ export default function FacilitiesPage() {
           <img
             src={asset("/images/school/playground-seesaw-1600.webp")}
             srcSet={srcSet("/images/school/playground-seesaw-1600.webp")}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
+            loading="lazy"
+            decoding="async"
             alt="Children playing on the school playground"
             className="relative aspect-[4/3] w-full rounded-[1.75rem] border-4 border-white object-cover shadow-xl"
           />

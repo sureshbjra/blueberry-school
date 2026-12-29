@@ -11,10 +11,9 @@ export function asset(path: string) {
   return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 }
 
-// For a photo saved as name-1600.webp with a name-800.webp beside it, give the
-// browser both sizes so phones load the small one and stay sharp.
+// Every photo is saved as name-480, -800, -1200 and -1600.webp. This lists them all so
+// each screen downloads the smallest file that still looks sharp.
 export function srcSet(path: string) {
   if (!path.endsWith("-1600.webp")) return undefined;
-  const small = path.replace(/-1600\.webp$/, "-800.webp");
-  return `${asset(small)} 800w, ${asset(path)} 1600w`;
+  return [480, 800, 1200, 1600].map((w) => `${asset(path.replace("-1600.webp", `-${w}.webp`))} ${w}w`).join(", ");
 }

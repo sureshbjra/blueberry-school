@@ -28,7 +28,7 @@ function SheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
         data-slot="sheet-overlay"
-        className="sheet-overlay fixed inset-0 z-[60] bg-brand-ink/50 backdrop-blur-sm"
+        className="sheet-overlay fixed inset-0 z-[60] bg-brand-ink/50"
       />
       <SheetPrimitive.Content
         data-slot="sheet-content"

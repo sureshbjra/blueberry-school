@@ -1,9 +1,6 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView } from "motion/react";
 import { GraduationCap, HeartHandshake, Phone, Trophy, Users } from "lucide-react";
 
+import { Counter } from "@/components/site/counter";
 import { site } from "@/lib/site";
 
 // Figures from the design image. Replace with the school's real numbers.
@@ -14,27 +11,10 @@ const stats = [
   { icon: Trophy, value: 100, suffix: "%", label: "Parent Satisfaction" },
 ];
 
-function Counter({ to, suffix }: { to: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    const c = animate(0, to, { duration: 1.6, ease: "easeOut", onUpdate: (v) => setN(Math.round(v)) });
-    return () => c.stop();
-  }, [inView, to]);
-  return (
-    <span ref={ref}>
-      {n}
-      {suffix}
-    </span>
-  );
-}
-
 export function Stats() {
   return (
     <section className="relative">
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="block h-12 w-full sm:h-16" aria-hidden="true">
+      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="-mb-px block h-12 w-full sm:h-16" aria-hidden="true">
         <path d="M0 50C240 0 480 0 720 30s480 50 720 0v50H0z" fill="#5b2bb5" />
       </svg>
       <div className="bg-gradient-to-r from-brand-purple to-brand-purple-light">
@@ -52,17 +32,13 @@ export function Stats() {
               </div>
             ))}
           </div>
-          <motion.a
+          <a
             href={site.phoneHref}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.97 }}
-            animate={{ boxShadow: ["0 0 0 0 rgba(255,214,0,.6)", "0 0 0 14px rgba(255,214,0,0)"] }}
-            transition={{ boxShadow: { duration: 1.8, repeat: Infinity } }}
-            className="flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-5 py-3.5 font-display text-lg font-bold text-brand-ink sm:w-auto sm:gap-3 sm:px-7 sm:py-4 sm:text-xl"
+            className="pulse-ring flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-yellow px-5 py-3.5 font-display text-lg font-bold text-brand-ink sm:w-auto sm:gap-3 sm:px-7 sm:py-4 sm:text-xl"
           >
             <Phone className="size-6 fill-brand-purple text-brand-purple" />
             Call Now <span className="text-brand-ink">{site.phone}</span>
-          </motion.a>
+          </a>
         </div>
       </div>
     </section>

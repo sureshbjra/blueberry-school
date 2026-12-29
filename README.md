@@ -1,6 +1,6 @@
 # Blueberry School website
 
-Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Motion, exported as a static site and published on GitHub Pages.
+Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui, exported as a static site and published on GitHub Pages.
 
 ## Run locally
 

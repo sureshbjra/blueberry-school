@@ -1,5 +1,6 @@
 import { MapPin, Navigation } from "lucide-react";
 
+import { MapFrame } from "@/components/site/map-frame";
 import { schoolMap } from "@/lib/site";
 
 // Google Maps card. The map itself is left uncovered so zoom and drag keep working.
@@ -15,13 +16,10 @@ export function SchoolMap() {
           <p className="text-sm text-white/85">{schoolMap.area}</p>
         </div>
       </div>
-      <iframe
+      <MapFrame
         src={schoolMap.embedUrl}
         title={`Google map showing ${schoolMap.name}`}
         className="block h-80 w-full border-0 bg-brand-lilac sm:h-96"
-        loading="lazy"
-        allowFullScreen
-        referrerPolicy="no-referrer-when-downgrade"
       />
       <div className="p-4 sm:p-5">
         <a
