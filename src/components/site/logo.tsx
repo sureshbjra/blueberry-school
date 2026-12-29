@@ -16,13 +16,13 @@ export function LogoBadge({ className }: { className?: string }) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={`${site.name} home`}>
+    <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
       <LogoBadge className="w-[3.25rem] sm:w-16" />
       <span className="flex flex-col leading-none">
         <span className={cn("font-display text-xl font-bold sm:text-2xl", light ? "text-white" : "text-brand-purple")}>
           Blueberry
         </span>
-        <span className={cn("font-display text-lg font-bold sm:text-xl", light ? "text-[#ff7eb6]" : "text-brand-pink")}>Kids School</span>
+        <span className={cn("font-display text-lg font-bold sm:text-xl", light ? "text-[#ff7eb6]" : "text-[#d8126f]")}>Kids School</span>
         <span className={cn("mt-0.5 text-[11px] font-semibold tracking-wide", light ? "text-white/80" : "text-brand-ink")}>
           {site.tagline}
         </span>

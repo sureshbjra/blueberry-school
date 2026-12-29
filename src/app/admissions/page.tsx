@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
+
 import { JsonLd } from "@/components/site/json-ld";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "@/lib/seo";
 import { ClipboardList, FileCheck2, PhoneCall, School } from "lucide-react";
@@ -12,38 +14,19 @@ import { Reveal } from "@/components/site/reveal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Admissions Open 2027-2028: Playgroup, Pre-KG, LKG, UKG",
-  description: "Admissions are open for 2027-2028 at Blueberry Kids School, Ammandivilai, Kanyakumari. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp.",
+  ...content.seo.admissions,
   path: "/admissions/",
 });
 
-const steps = [
-  { icon: PhoneCall, title: "Enquire", text: "Fill the enquiry form, WhatsApp us or call the school." },
-  { icon: School, title: "Visit", text: "Come and see our classrooms, meet the teachers and ask questions." },
-  { icon: ClipboardList, title: "Apply", text: "Collect and fill the admission form at the school office." },
-  { icon: FileCheck2, title: "Join", text: "Submit the documents, complete admission and welcome to Blueberry!" },
-];
+const steps = [PhoneCall, School, ClipboardList, FileCheck2].map((icon, i) => ({ icon, ...content.admissions.steps[i] }));
 
-const documents = [
-  "Child's birth certificate (copy)",
-  "Recent passport-size photos of the child",
-  "Parent / guardian ID proof (copy)",
-  "Address proof (copy)",
-];
-
-const faqs = [
-  { q: "What age can my child join?", a: "We take children from 2 to 6 years: Playgroup (2–3), Pre-KG (3–4), LKG (4–5) and UKG (5–6). Use the class finder on this page for a quick guide." },
-  { q: "Can we visit the school before joining?", a: "Yes, you are welcome. Please call or WhatsApp us to fix a convenient time." },
-  { q: "What are the school timings and fees?", a: "Timings and fees are shared by the school office. Call us or send an enquiry and we will share the details." },
-  { q: "Is transport available?", a: "Please ask the school office about transport for your area." },
-  { q: "How will I know how my child is doing?", a: "Teachers share regular updates and progress with parents, and you can always speak to the class teacher." },
-];
+const { documents, faqs } = content.admissions;
 
 export default function AdmissionsPage() {
   return (
     <>
       <JsonLd data={[faqJsonLd(faqs), breadcrumbJsonLd("Admissions", "/admissions/")]} />
-      <PageHero title="Admissions Open" highlight="2027-2028" text="Admissions are now open for the 2027-2028 school year for Playgroup, Pre-KG, LKG and UKG. Give your child a joyful start at Blueberry Kids School." image="/images/school/school-entrance-1600.webp" />
+      <PageHero title="Admissions Open" highlight={site.year} text={`Admissions are now open for the ${site.year} school year for Playgroup, Pre-KG, LKG and UKG. Give your child a joyful start at Blueberry Kids School.`} image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <Reveal className="text-center">

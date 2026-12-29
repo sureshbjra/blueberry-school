@@ -1,14 +1,19 @@
-// School details. Items marked "to be added" are placeholders: replace them with the real details.
+import { content } from "@/lib/saved";
+
+const { school } = content;
+const digits = (s: string) => s.replace(/\D/g, "");
+
+// School details. The dashboard edits them (src/content/site-content.json).
 export const site = {
   name: "Blueberry Kids School",
   tagline: "Learn • Play • Grow",
-  phone: "+91 93847 40631",
-  phoneHref: "tel:+919384740631",
-  whatsapp: "919384740631",
-  email: "admission@blueberryschool.in",
-  address: "", // to be added
-  hours: "", // to be added, e.g. "Mon – Sat, 9:00 AM – 1:00 PM"
-  // Town or area for search results, e.g. "Nagercoil". Leave empty until the school confirms it.
+  phone: school.phone,
+  phoneHref: `tel:+${digits(school.phone)}`,
+  whatsapp: digits(school.whatsapp),
+  email: school.email,
+  address: school.address,
+  hours: school.hours,
+  year: school.year,
   area: "Ammandivilai",
 };
 
@@ -30,12 +35,7 @@ export const nav: NavItem[] = [
   {
     label: "Programs",
     href: "/programs/",
-    children: [
-      { label: "Playgroup (2 – 3 yrs)", href: "/programs/#playgroup" },
-      { label: "Pre-KG (3 – 4 yrs)", href: "/programs/#pre-kg" },
-      { label: "LKG (4 – 5 yrs)", href: "/programs/#lkg" },
-      { label: "UKG (5 – 6 yrs)", href: "/programs/#ukg" },
-    ],
+    children: content.programs.items.map((p) => ({ label: `${p.name} (${p.age.replace("Years", "yrs")})`, href: `/programs/#${p.id}` })),
   },
   { label: "Facilities", href: "/facilities/" },
   { label: "Gallery", href: "/gallery/" },

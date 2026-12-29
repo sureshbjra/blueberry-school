@@ -8,6 +8,7 @@ import { Header } from "@/components/site/header";
 import { RevealScript } from "@/components/site/reveal";
 import { JsonLd } from "@/components/site/json-ld";
 import { SITE_URL, schoolJsonLd, searchKeywords, websiteJsonLd } from "@/lib/seo";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Blueberry Kids School",
   },
   description:
-    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for 2027-2028.",
+    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for " + site.year + ".",
   applicationName: "Blueberry Kids School",
   keywords: ["Blueberry School", "BlueBerry Kids School", "Blueberry School Ammandivilai", "Blueberry Kids School Ammandivilai", ...searchKeywords],
   formatDetection: { telephone: true, email: true },

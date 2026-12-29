@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
+
 import { JsonLd } from "@/components/site/json-ld";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
@@ -9,8 +11,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { SwipeStack } from "@/components/site/swipe-stack";
 
 export const metadata: Metadata = pageMeta({
-  title: "School Photo Gallery, Ammandivilai",
-  description: "Photos of everyday life at Blueberry School (BlueBerry Kids School), Ammandivilai: classrooms, play time, games and fun with friends.",
+  ...content.seo.gallery,
   path: "/gallery/",
 });
 

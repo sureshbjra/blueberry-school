@@ -4,16 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Reveal } from "@/components/site/reveal";
+import { content } from "@/lib/saved";
 import { useVisible } from "@/lib/use-visible";
 import { asset, cn, srcSet } from "@/lib/utils";
 
-// To use other photos, add them to public/images/school/ and list them here.
-const slides = [
-  { src: "/images/school/school-entrance-1600.webp", caption: "Welcome to our school", alt: "Children walking hand in hand outside the school building" },
-  { src: "/images/school/classroom-teacher-1600.webp", caption: "Learning together in class", alt: "A teacher working with children at the classroom table" },
-  { src: "/images/school/playground-seesaw-1600.webp", caption: "Fun in the playground", alt: "Children on the see-saw and slide in the school playground" },
-  { src: "/images/school/chess-1600.webp", caption: "Thinking games every week", alt: "Children playing chess in class" },
-];
+const { slides } = content.home;
 
 const AUTOPLAY_MS = 5000; // keep in step with .autoplay-bar in globals.css
 

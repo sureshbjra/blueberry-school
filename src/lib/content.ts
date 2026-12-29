@@ -18,162 +18,60 @@ import {
   Users,
 } from "lucide-react";
 
-export const programs = [
-  {
-    id: "playgroup",
-    name: "Playgroup",
-    age: "2 – 3 Years",
-    icon: ToyBrick,
-    color: "from-rose-400 to-orange-300",
-    soft: "bg-rose-50",
-    intro:
-      "A gentle first step away from home. Children settle in, make friends and discover the joy of learning through play.",
-    focus: [
-      "Settling in and feeling safe with teachers",
-      "Rhymes, songs and story time",
-      "Colours, shapes and sensory play",
-      "Fine motor skills with clay, crayons and blocks",
-      "Simple routines: greeting, sharing, washing hands",
-    ],
-  },
-  {
-    id: "pre-kg",
-    name: "Pre-KG",
-    age: "3 – 4 Years",
-    icon: Shapes,
-    color: "from-sky-400 to-emerald-300",
-    soft: "bg-sky-50",
-    intro:
-      "Curiosity grows into confidence. Children begin early language and number work through games, songs and hands-on activities.",
-    focus: [
-      "Listening and speaking skills",
-      "Pre-writing patterns and pencil grip",
-      "Counting, sorting and matching",
-      "Art, craft, music and movement",
-      "Playing and working together in small groups",
-    ],
-  },
-  {
-    id: "lkg",
-    name: "LKG",
-    age: "4 – 5 Years",
-    icon: BookOpen,
-    color: "from-amber-400 to-yellow-300",
-    soft: "bg-amber-50",
-    intro:
-      "Strong foundations for reading, writing and numbers, taught through activity-based learning that keeps children excited.",
-    focus: [
-      "Phonics, letter sounds and first words",
-      "Writing letters and numbers",
-      "Numbers, simple addition and patterns",
-      "Environmental awareness: plants, animals, seasons",
-      "Show-and-tell to build confidence",
-    ],
-  },
-  {
-    id: "ukg",
-    name: "UKG",
-    age: "5 – 6 Years",
-    icon: GraduationCap,
-    color: "from-brand-purple to-brand-purple-light",
-    soft: "bg-brand-lilac",
-    intro:
-      "Getting ready for big school. Children read simple sentences, solve number problems and grow independent and responsible.",
-    focus: [
-      "Reading short sentences and stories",
-      "Neat writing and simple sentence making",
-      "Addition, subtraction, time and money basics",
-      "General awareness and simple science activities",
-      "School readiness: independence, focus and teamwork",
-    ],
-  },
-];
+import { content } from "@/lib/saved";
 
-export const features = [
-  { icon: Award, title: "Recognized & Trusted", color: "text-amber-500 bg-amber-100" },
-  { icon: Users, title: "Experienced & Caring Teachers", color: "text-brand-purple bg-brand-lilac" },
-  { icon: ShieldCheck, title: "Safe & Secure Campus (CCTV)", color: "text-green-600 bg-green-100" },
-  { icon: Sprout, title: "Play-based Learning", color: "text-lime-600 bg-lime-100" },
-  { icon: BusFront, title: "Safe Transport", color: "text-yellow-600 bg-yellow-100" },
-  { icon: HeartPulse, title: "Health & Hygiene", color: "text-rose-500 bg-rose-100" },
-];
+// The words come from src/content/site-content.json (edited in the dashboard).
+// Icons and colours are the design, so they stay here.
+const programLooks = {
+  "playgroup": { icon: ToyBrick, color: "from-rose-400 to-orange-300", soft: "bg-rose-50" },
+  "pre-kg": { icon: Shapes, color: "from-sky-400 to-emerald-300", soft: "bg-sky-50" },
+  "lkg": { icon: BookOpen, color: "from-amber-400 to-yellow-300", soft: "bg-amber-50" },
+  "ukg": { icon: GraduationCap, color: "from-brand-purple to-brand-purple-light", soft: "bg-brand-lilac" },
+};
+export const programs = content.programs.items.map((p) => ({ ...p, ...programLooks[p.id as keyof typeof programLooks] }));
 
-export const facilities = [
-  {
-    icon: School,
-    title: "Bright, Colourful Classrooms",
-    text: "Airy classrooms with child-sized furniture, learning charts and activity corners that make every day exciting.",
-    color: "text-brand-purple bg-brand-lilac",
-  },
-  {
-    icon: Trees,
-    title: "Outdoor Play Area",
-    text: "A safe play area with slides and climbing equipment where children run, climb and build strength and balance.",
-    color: "text-green-600 bg-green-100",
-  },
-  {
-    icon: ShieldCheck,
-    title: "CCTV & Secure Campus",
-    text: "CCTV coverage and controlled entry, so children are handed over only to known parents and guardians.",
-    color: "text-emerald-600 bg-emerald-100",
-  },
-  {
-    icon: BusFront,
-    title: "Safe Transport",
-    text: "School transport with an attendant on board, so children travel to and from school safely.",
-    color: "text-yellow-600 bg-yellow-100",
-  },
-  {
-    icon: HeartPulse,
-    title: "Health & Hygiene",
-    text: "Clean washrooms, regular sanitising and handwashing habits, with first aid ready at all times.",
-    color: "text-rose-500 bg-rose-100",
-  },
-  {
-    icon: Palette,
-    title: "Art, Music & Activity Corners",
-    text: "Space for drawing, craft, music, rhymes and dance, so every child can explore and express themselves.",
-    color: "text-pink-500 bg-pink-100",
-  },
-  {
-    icon: BookOpen,
-    title: "Reading Corner",
-    text: "Picture books and story time every day to build a love for reading from the very start.",
-    color: "text-sky-600 bg-sky-100",
-  },
-  {
-    icon: Sun,
-    title: "Play-based Learning",
-    text: "Learning through games, puzzles, blocks and hands-on activities instead of rote learning.",
-    color: "text-orange-500 bg-orange-100",
-  },
+const featureLooks = [
+  { icon: Award, color: "text-amber-500 bg-amber-100" },
+  { icon: Users, color: "text-brand-purple bg-brand-lilac" },
+  { icon: ShieldCheck, color: "text-green-600 bg-green-100" },
+  { icon: Sprout, color: "text-lime-600 bg-lime-100" },
+  { icon: BusFront, color: "text-yellow-600 bg-yellow-100" },
+  { icon: HeartPulse, color: "text-rose-500 bg-rose-100" },
 ];
+export const features = featureLooks.map((look, i) => ({ ...look, title: content.home.features[i] }));
 
-export const reasons = [
-  "Child-centric, activity-based curriculum",
-  "Qualified & caring faculty",
-  "Low teacher–student ratio",
-  "Safe, clean and child-friendly environment",
-  "Regular parent communication & progress updates",
-];
+const facilityLooks = {
+  School: { icon: School, color: "text-brand-purple bg-brand-lilac" },
+  Trees: { icon: Trees, color: "text-green-600 bg-green-100" },
+  ShieldCheck: { icon: ShieldCheck, color: "text-emerald-600 bg-emerald-100" },
+  BusFront: { icon: BusFront, color: "text-yellow-600 bg-yellow-100" },
+  HeartPulse: { icon: HeartPulse, color: "text-rose-500 bg-rose-100" },
+  Palette: { icon: Palette, color: "text-pink-500 bg-pink-100" },
+  BookOpen: { icon: BookOpen, color: "text-sky-600 bg-sky-100" },
+  Sun: { icon: Sun, color: "text-orange-500 bg-orange-100" },
+};
+export const facilities = content.facilities.items.map((f) => ({ ...f, ...facilityLooks[f.icon as keyof typeof facilityLooks] }));
 
-// Gallery items: the school's own photos (public/images/school/, WebP in 1600 and 800
-// widths) mixed with colourful activity cards.
-// To add a photo: save name-1600.webp and name-800.webp in public/images/school/ and add a line.
+export const reasons = content.home.reasons;
+
 export type GalleryItem =
   | { kind: "photo"; src: string; alt: string; tag: string; w: number; h: number }
   | { kind: "art"; title: string; text: string; tag: string; icon: typeof Camera; color: string };
 
-export const galleryItems: GalleryItem[] = [
-  { kind: "photo", src: "/images/school/classroom-teacher-1600.webp", alt: "A teacher working with children at the classroom table", tag: "Classroom", w: 1600, h: 900 },
-  { kind: "art", title: "Art & Craft", text: "Colours, clay and paper fun", tag: "Activities", icon: Palette, color: "from-pink-500 via-rose-400 to-orange-300" },
-  { kind: "photo", src: "/images/school/playground-seesaw-1600.webp", alt: "Children on the see-saw and slide in the school playground", tag: "Play time", w: 1600, h: 899 },
-  { kind: "art", title: "Story Time", text: "Picture books and big imaginations", tag: "Activities", icon: BookOpen, color: "from-brand-purple via-violet-500 to-fuchsia-400" },
-  { kind: "photo", src: "/images/school/school-entrance-1600.webp", alt: "Children walking hand in hand outside the school building", tag: "Our school", w: 1600, h: 900 },
-  { kind: "art", title: "Music & Dance", text: "Rhymes, songs and happy feet", tag: "Activities", icon: Music, color: "from-amber-400 via-yellow-300 to-lime-300" },
-  { kind: "photo", src: "/images/school/chess-1600.webp", alt: "Children playing chess in class", tag: "Activities", w: 1600, h: 1067 },
-  { kind: "art", title: "Outdoor Play", text: "Running, jumping and fresh air", tag: "Play time", icon: Trees, color: "from-emerald-500 via-green-400 to-teal-300" },
-  { kind: "art", title: "Celebrations", text: "Festivals, birthdays and special days", tag: "Activities", icon: PartyPopper, color: "from-sky-500 via-cyan-400 to-emerald-300" },
-];
+const cardLooks = {
+  Palette: { icon: Palette, color: "from-pink-500 via-rose-400 to-orange-300" },
+  BookOpen: { icon: BookOpen, color: "from-brand-purple via-violet-500 to-fuchsia-400" },
+  Music: { icon: Music, color: "from-amber-400 via-yellow-300 to-lime-300" },
+  Trees: { icon: Trees, color: "from-emerald-500 via-green-400 to-teal-300" },
+  PartyPopper: { icon: PartyPopper, color: "from-sky-500 via-cyan-400 to-emerald-300" },
+};
+
+// Photos and colourful activity cards take turns.
+export const galleryItems: GalleryItem[] = [];
+const { photos, cards } = content.gallery;
+for (let i = 0; i < Math.max(photos.length, cards.length); i++) {
+  if (photos[i]) galleryItems.push({ kind: "photo", ...photos[i] });
+  if (cards[i]) galleryItems.push({ kind: "art", ...cards[i], ...cardLooks[cards[i].icon as keyof typeof cardLooks] });
+}
 
 export const galleryIcon = Camera;

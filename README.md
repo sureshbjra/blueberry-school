@@ -27,3 +27,15 @@ One-time setup: in the repository on GitHub, open **Settings > Pages** and set *
 
 The "Life at Blueberry" slider shows `public/images/slider/slide-1.jpg` to `slide-4.jpg`.
 To use real photos, replace those four files with the same names (16:9 landscape, about 1600 x 900). Captions are in `src/components/site/slider.tsx`.
+
+## Dashboard (`admin/`)
+
+The live site has a dashboard at `/admin`. It is a small separate Node service; the public pages stay static.
+
+- Editable text and photo lists are in `src/content/site-content.json`. The dashboard saves edits in PostgreSQL, and **Publish** writes that file on the server, rebuilds the pages and copies them live.
+- Roles: the **owner** can do everything. **Developers** can edit; publishing and every database action (URL and password, new database, tables, password change) wait for the owner's approval.
+- Logins, approval requests and the `.env` file with `DATABASE_URL` are in the service's private state folder on the server, never in this repository.
+- `node cli.mjs owner-link` (on the server) prints a one-time link to set or reset the owner's login.
+- What can be edited, and the limits, are defined in `admin/schema.mjs`. A new field needs a default in `site-content.json` too.
+
+The GitHub Pages copy always shows the content in this repository, not dashboard edits.

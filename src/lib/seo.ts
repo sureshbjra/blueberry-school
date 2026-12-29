@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
 import { schoolMap, site } from "@/lib/site";
 
 // Official public address of the live site. The GitHub Pages copy also points search engines here.
@@ -104,12 +105,7 @@ export function schoolJsonLd() {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Programs",
-      itemListElement: [
-        ["Playgroup", "2 – 3 years"],
-        ["Pre-KG", "3 – 4 years"],
-        ["LKG", "4 – 5 years"],
-        ["UKG", "5 – 6 years"],
-      ].map(([name, age]) => ({
+      itemListElement: content.programs.items.map((p) => [p.name, p.age.toLowerCase()]).map(([name, age]) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Course", name: `${name} (${age})`, provider: { "@id": url("/#school") } },
       })),

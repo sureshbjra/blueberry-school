@@ -1,0 +1,380 @@
+{
+  "school": {
+    "phone": "+91 93847 40631",
+    "whatsapp": "+91 93847 40631",
+    "email": "admission@blueberryschool.in",
+    "address": "",
+    "hours": "",
+    "year": "2027-2028"
+  },
+  "home": {
+    "features": [
+      "Recognized & Trusted",
+      "Experienced & Caring Teachers",
+      "Safe & Secure Campus (CCTV)",
+      "Play-based Learning",
+      "Safe Transport",
+      "Health & Hygiene"
+    ],
+    "stats": [
+      {
+        "value": 10,
+        "suffix": "+",
+        "label": "Years of Care"
+      },
+      {
+        "value": 500,
+        "suffix": "+",
+        "label": "Happy Learners"
+      },
+      {
+        "value": 25,
+        "suffix": "+",
+        "label": "Expert Teachers"
+      },
+      {
+        "value": 100,
+        "suffix": "%",
+        "label": "Parent Satisfaction"
+      }
+    ],
+    "slides": [
+      {
+        "src": "/images/school/school-entrance-1600.webp",
+        "caption": "Welcome to our school",
+        "alt": "Children walking hand in hand outside the school building"
+      },
+      {
+        "src": "/images/school/classroom-teacher-1600.webp",
+        "caption": "Learning together in class",
+        "alt": "A teacher working with children at the classroom table"
+      },
+      {
+        "src": "/images/school/playground-seesaw-1600.webp",
+        "caption": "Fun in the playground",
+        "alt": "Children on the see-saw and slide in the school playground"
+      },
+      {
+        "src": "/images/school/chess-1600.webp",
+        "caption": "Thinking games every week",
+        "alt": "Children playing chess in class"
+      }
+    ],
+    "reasons": [
+      "Child-centric, activity-based curriculum",
+      "Qualified & caring faculty",
+      "Low teacher–student ratio",
+      "Safe, clean and child-friendly environment",
+      "Regular parent communication & progress updates"
+    ]
+  },
+  "about": {
+    "intro": [
+      "Blueberry Kids School is a preschool for children aged 2 to 6 years. We believe the early years are the most important years of learning, and every child deserves a happy, safe and loving start.",
+      "Our classrooms are full of colour, stories, songs and hands-on activities. Children learn by doing: they explore, ask questions, make friends and discover what they love.",
+      "We work closely with parents, sharing regular updates so you always know how your child is growing."
+    ],
+    "pillars": [
+      {
+        "title": "Learn",
+        "text": "Activity-based lessons that build language, numbers and thinking skills step by step."
+      },
+      {
+        "title": "Play",
+        "text": "Games, music, art and outdoor play, because children learn best when they are having fun."
+      },
+      {
+        "title": "Grow",
+        "text": "Confidence, kindness, good habits and independence that stay with them for life."
+      }
+    ],
+    "mission": "To give every child a joyful, safe and caring start to school life, building strong foundations in learning, good habits and confidence through play-based teaching.",
+    "vision": "To raise happy, curious and kind children who love learning and are ready for the world beyond the classroom.",
+    "values": [
+      {
+        "title": "Care",
+        "text": "Every child is known, loved and looked after."
+      },
+      {
+        "title": "Joy of learning",
+        "text": "Curiosity first, so learning never feels like a burden."
+      },
+      {
+        "title": "Respect",
+        "text": "Children learn to share, listen and be kind to others."
+      }
+    ]
+  },
+  "programs": {
+    "items": [
+      {
+        "id": "playgroup",
+        "name": "Playgroup",
+        "age": "2 – 3 Years",
+        "intro": "A gentle first step away from home. Children settle in, make friends and discover the joy of learning through play.",
+        "focus": [
+          "Settling in and feeling safe with teachers",
+          "Rhymes, songs and story time",
+          "Colours, shapes and sensory play",
+          "Fine motor skills with clay, crayons and blocks",
+          "Simple routines: greeting, sharing, washing hands"
+        ]
+      },
+      {
+        "id": "pre-kg",
+        "name": "Pre-KG",
+        "age": "3 – 4 Years",
+        "intro": "Curiosity grows into confidence. Children begin early language and number work through games, songs and hands-on activities.",
+        "focus": [
+          "Listening and speaking skills",
+          "Pre-writing patterns and pencil grip",
+          "Counting, sorting and matching",
+          "Art, craft, music and movement",
+          "Playing and working together in small groups"
+        ]
+      },
+      {
+        "id": "lkg",
+        "name": "LKG",
+        "age": "4 – 5 Years",
+        "intro": "Strong foundations for reading, writing and numbers, taught through activity-based learning that keeps children excited.",
+        "focus": [
+          "Phonics, letter sounds and first words",
+          "Writing letters and numbers",
+          "Numbers, simple addition and patterns",
+          "Environmental awareness: plants, animals, seasons",
+          "Show-and-tell to build confidence"
+        ]
+      },
+      {
+        "id": "ukg",
+        "name": "UKG",
+        "age": "5 – 6 Years",
+        "intro": "Getting ready for big school. Children read simple sentences, solve number problems and grow independent and responsible.",
+        "focus": [
+          "Reading short sentences and stories",
+          "Neat writing and simple sentence making",
+          "Addition, subtraction, time and money basics",
+          "General awareness and simple science activities",
+          "School readiness: independence, focus and teamwork"
+        ]
+      }
+    ],
+    "day": [
+      {
+        "time": "Arrival",
+        "text": "Warm welcome, free play and settling in"
+      },
+      {
+        "time": "Circle time",
+        "text": "Prayer, rhymes, the day's theme and talking time"
+      },
+      {
+        "time": "Learning",
+        "text": "Language, numbers and concepts through activities"
+      },
+      {
+        "time": "Snack break",
+        "text": "Healthy snack and handwashing habits"
+      },
+      {
+        "time": "Play & create",
+        "text": "Outdoor play, art, craft, music and movement"
+      },
+      {
+        "time": "Story time",
+        "text": "Stories, picture books and a calm goodbye"
+      }
+    ]
+  },
+  "facilities": {
+    "items": [
+      {
+        "icon": "School",
+        "title": "Bright, Colourful Classrooms",
+        "text": "Airy classrooms with child-sized furniture, learning charts and activity corners that make every day exciting."
+      },
+      {
+        "icon": "Trees",
+        "title": "Outdoor Play Area",
+        "text": "A safe play area with slides and climbing equipment where children run, climb and build strength and balance."
+      },
+      {
+        "icon": "ShieldCheck",
+        "title": "CCTV & Secure Campus",
+        "text": "CCTV coverage and controlled entry, so children are handed over only to known parents and guardians."
+      },
+      {
+        "icon": "BusFront",
+        "title": "Safe Transport",
+        "text": "School transport with an attendant on board, so children travel to and from school safely."
+      },
+      {
+        "icon": "HeartPulse",
+        "title": "Health & Hygiene",
+        "text": "Clean washrooms, regular sanitising and handwashing habits, with first aid ready at all times."
+      },
+      {
+        "icon": "Palette",
+        "title": "Art, Music & Activity Corners",
+        "text": "Space for drawing, craft, music, rhymes and dance, so every child can explore and express themselves."
+      },
+      {
+        "icon": "BookOpen",
+        "title": "Reading Corner",
+        "text": "Picture books and story time every day to build a love for reading from the very start."
+      },
+      {
+        "icon": "Sun",
+        "title": "Play-based Learning",
+        "text": "Learning through games, puzzles, blocks and hands-on activities instead of rote learning."
+      }
+    ],
+    "safety": [
+      "From the moment your child arrives until they go home, our teachers and staff keep a caring eye on them. The campus is covered by CCTV, children are handed over only to known parents and guardians, and we follow simple, strict hygiene routines every day.",
+      "You are always welcome to visit and see our facilities for yourself."
+    ]
+  },
+  "admissions": {
+    "steps": [
+      {
+        "title": "Enquire",
+        "text": "Fill the enquiry form, WhatsApp us or call the school."
+      },
+      {
+        "title": "Visit",
+        "text": "Come and see our classrooms, meet the teachers and ask questions."
+      },
+      {
+        "title": "Apply",
+        "text": "Collect and fill the admission form at the school office."
+      },
+      {
+        "title": "Join",
+        "text": "Submit the documents, complete admission and welcome to Blueberry!"
+      }
+    ],
+    "documents": [
+      "Child's birth certificate (copy)",
+      "Recent passport-size photos of the child",
+      "Parent / guardian ID proof (copy)",
+      "Address proof (copy)"
+    ],
+    "faqs": [
+      {
+        "q": "What age can my child join?",
+        "a": "We take children from 2 to 6 years: Playgroup (2–3), Pre-KG (3–4), LKG (4–5) and UKG (5–6). Use the class finder on this page for a quick guide."
+      },
+      {
+        "q": "Can we visit the school before joining?",
+        "a": "Yes, you are welcome. Please call or WhatsApp us to fix a convenient time."
+      },
+      {
+        "q": "What are the school timings and fees?",
+        "a": "Timings and fees are shared by the school office. Call us or send an enquiry and we will share the details."
+      },
+      {
+        "q": "Is transport available?",
+        "a": "Please ask the school office about transport for your area."
+      },
+      {
+        "q": "How will I know how my child is doing?",
+        "a": "Teachers share regular updates and progress with parents, and you can always speak to the class teacher."
+      }
+    ]
+  },
+  "gallery": {
+    "photos": [
+      {
+        "src": "/images/school/classroom-teacher-1600.webp",
+        "alt": "A teacher working with children at the classroom table",
+        "tag": "Classroom",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/images/school/playground-seesaw-1600.webp",
+        "alt": "Children on the see-saw and slide in the school playground",
+        "tag": "Play time",
+        "w": 1600,
+        "h": 899
+      },
+      {
+        "src": "/images/school/school-entrance-1600.webp",
+        "alt": "Children walking hand in hand outside the school building",
+        "tag": "Our school",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/images/school/chess-1600.webp",
+        "alt": "Children playing chess in class",
+        "tag": "Activities",
+        "w": 1600,
+        "h": 1067
+      }
+    ],
+    "cards": [
+      {
+        "title": "Art & Craft",
+        "text": "Colours, clay and paper fun",
+        "tag": "Activities",
+        "icon": "Palette"
+      },
+      {
+        "title": "Story Time",
+        "text": "Picture books and big imaginations",
+        "tag": "Activities",
+        "icon": "BookOpen"
+      },
+      {
+        "title": "Music & Dance",
+        "text": "Rhymes, songs and happy feet",
+        "tag": "Activities",
+        "icon": "Music"
+      },
+      {
+        "title": "Outdoor Play",
+        "text": "Running, jumping and fresh air",
+        "tag": "Play time",
+        "icon": "Trees"
+      },
+      {
+        "title": "Celebrations",
+        "text": "Festivals, birthdays and special days",
+        "tag": "Activities",
+        "icon": "PartyPopper"
+      }
+    ]
+  },
+  "seo": {
+    "home": {
+      "title": "Blueberry Kids School, Ammandivilai | Play School & Preschool",
+      "description": "Blueberry School (BlueBerry Kids School) in Ammandivilai, near Nagercoil and Colachel: a safe, happy play school with Playgroup, Pre-KG, LKG and UKG for ages 2 to 6. Admissions open for {year}."
+    },
+    "about": {
+      "title": "About Our Play School in Ammandivilai",
+      "description": "Meet Blueberry Kids School in Ammandivilai, Kanyakumari: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence."
+    },
+    "programs": {
+      "title": "Playgroup, Pre-KG, LKG & UKG in Ammandivilai",
+      "description": "Preschool programs in Ammandivilai for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry School."
+    },
+    "facilities": {
+      "title": "Safe Campus & Facilities in Ammandivilai",
+      "description": "Bright classrooms, a safe play area, CCTV, clean washrooms and more. See the child-friendly facilities at Blueberry School (BlueBerry Kids School), Ammandivilai."
+    },
+    "gallery": {
+      "title": "School Photo Gallery, Ammandivilai",
+      "description": "Photos of everyday life at Blueberry School (BlueBerry Kids School), Ammandivilai: classrooms, play time, games and fun with friends."
+    },
+    "admissions": {
+      "title": "Admissions Open {year}: Playgroup, Pre-KG, LKG, UKG",
+      "description": "Admissions are open for {year} at Blueberry Kids School, Ammandivilai, Kanyakumari. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp."
+    },
+    "contact": {
+      "title": "Contact Us & Book a School Visit in Ammandivilai",
+      "description": "Call or WhatsApp Blueberry Kids School, Ammandivilai, on {phone}, or email {email}, to ask about admissions or book a school visit."
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
+
 import { JsonLd } from "@/components/site/json-ld";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
@@ -10,8 +12,7 @@ import { facilities } from "@/lib/content";
 import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
-  title: "Safe Campus & Facilities in Ammandivilai",
-  description: "Bright classrooms, a safe play area, CCTV, clean washrooms and more. See the child-friendly facilities at Blueberry School (BlueBerry Kids School), Ammandivilai.",
+  ...content.seo.facilities,
   path: "/facilities/",
 });
 
@@ -56,14 +57,9 @@ export default function FacilitiesPage() {
           <h2 className="font-display text-3xl font-bold text-brand-ink sm:text-4xl">
             Safety comes <span className="text-brand-pink">first</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-brand-ink/80 sm:text-lg">
-            From the moment your child arrives until they go home, our teachers and staff keep a caring eye on them.
-            The campus is covered by CCTV, children are handed over only to known parents and guardians, and we
-            follow simple, strict hygiene routines every day.
-          </p>
-          <p className="mt-4 text-base leading-relaxed text-brand-ink/80 sm:text-lg">
-            You are always welcome to visit and see our facilities for yourself.
-          </p>
+          {content.facilities.safety.map((p) => (
+            <p key={p} className="mt-4 text-base leading-relaxed text-brand-ink/80 sm:text-lg">{p}</p>
+          ))}
         </Reveal>
       </section>
 

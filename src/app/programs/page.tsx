@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
+
 import { JsonLd } from "@/components/site/json-ld";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
@@ -12,19 +14,11 @@ import { Reveal } from "@/components/site/reveal";
 import { programs } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta({
-  title: "Playgroup, Pre-KG, LKG & UKG in Ammandivilai",
-  description: "Preschool programs in Ammandivilai for every age: Playgroup (2 to 3), Pre-KG (3 to 4), LKG (4 to 5) and UKG (5 to 6). See what children learn each year and a typical day at Blueberry School.",
+  ...content.seo.programs,
   path: "/programs/",
 });
 
-const day = [
-  { time: "Arrival", text: "Warm welcome, free play and settling in" },
-  { time: "Circle time", text: "Prayer, rhymes, the day's theme and talking time" },
-  { time: "Learning", text: "Language, numbers and concepts through activities" },
-  { time: "Snack break", text: "Healthy snack and handwashing habits" },
-  { time: "Play & create", text: "Outdoor play, art, craft, music and movement" },
-  { time: "Story time", text: "Stories, picture books and a calm goodbye" },
-];
+const { day } = content.programs;
 
 export default function ProgramsPage() {
   return (

@@ -1,15 +1,10 @@
 import { GraduationCap, HeartHandshake, Phone, Trophy, Users } from "lucide-react";
 
 import { Counter } from "@/components/site/counter";
+import { content } from "@/lib/saved";
 import { site } from "@/lib/site";
 
-// Figures from the design image. Replace with the school's real numbers.
-const stats = [
-  { icon: HeartHandshake, value: 10, suffix: "+", label: "Years of Care" },
-  { icon: GraduationCap, value: 500, suffix: "+", label: "Happy Learners" },
-  { icon: Users, value: 25, suffix: "+", label: "Expert Teachers" },
-  { icon: Trophy, value: 100, suffix: "%", label: "Parent Satisfaction" },
-];
+const stats = [HeartHandshake, GraduationCap, Users, Trophy].map((icon, i) => ({ icon, ...content.home.stats[i] }));
 
 export function Stats() {
   return (

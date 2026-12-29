@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { content } from "@/lib/saved";
+
 import { JsonLd } from "@/components/site/json-ld";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { BookHeart, Eye, HeartHandshake, Lightbulb, Smile, Sprout, Target } from "lucide-react";
@@ -11,22 +13,17 @@ import { Reveal } from "@/components/site/reveal";
 import { asset, srcSet } from "@/lib/utils";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Our Play School in Ammandivilai",
-  description: "Meet Blueberry Kids School in Ammandivilai, Kanyakumari: our mission, our caring teachers and the play-based way we help children aged 2 to 6 learn, play and grow with confidence.",
+  ...content.seo.about,
   path: "/about/",
 });
 
 const pillars = [
-  { icon: Lightbulb, title: "Learn", text: "Activity-based lessons that build language, numbers and thinking skills step by step.", color: "from-brand-purple to-brand-purple-light" },
-  { icon: Smile, title: "Play", text: "Games, music, art and outdoor play, because children learn best when they are having fun.", color: "from-brand-pink to-rose-400" },
-  { icon: Sprout, title: "Grow", text: "Confidence, kindness, good habits and independence that stay with them for life.", color: "from-emerald-500 to-lime-400" },
-];
+  { icon: Lightbulb, color: "from-brand-purple to-brand-purple-light" },
+  { icon: Smile, color: "from-brand-pink to-rose-400" },
+  { icon: Sprout, color: "from-emerald-500 to-lime-400" },
+].map((look, i) => ({ ...look, ...content.about.pillars[i] }));
 
-const values = [
-  { icon: HeartHandshake, title: "Care", text: "Every child is known, loved and looked after." },
-  { icon: BookHeart, title: "Joy of learning", text: "Curiosity first, so learning never feels like a burden." },
-  { icon: Smile, title: "Respect", text: "Children learn to share, listen and be kind to others." },
-];
+const values = [HeartHandshake, BookHeart, Smile].map((icon, i) => ({ icon, ...content.about.values[i] }));
 
 export default function AboutPage() {
   return (
@@ -40,17 +37,7 @@ export default function AboutPage() {
             Welcome to <span className="text-brand-pink">Blueberry</span>
           </h2>
           <div className="mt-5 space-y-4 text-base leading-relaxed text-brand-ink/80 sm:text-lg">
-            <p>
-              Blueberry Kids School is a preschool for children aged 2 to 6 years. We believe the early years are the
-              most important years of learning, and every child deserves a happy, safe and loving start.
-            </p>
-            <p>
-              Our classrooms are full of colour, stories, songs and hands-on activities. Children learn by doing:
-              they explore, ask questions, make friends and discover what they love.
-            </p>
-            <p>
-              We work closely with parents, sharing regular updates so you always know how your child is growing.
-            </p>
+            {content.about.intro.map((p) => <p key={p}>{p}</p>)}
           </div>
         </Reveal>
         <Reveal delay={0.15} className="relative">
@@ -91,18 +78,12 @@ export default function AboutPage() {
         <Reveal className="rounded-3xl bg-brand-lilac p-7 sm:p-9">
           <Target className="size-10 text-brand-purple" />
           <h3 className="mt-4 font-display text-2xl font-bold text-brand-ink">Our Mission</h3>
-          <p className="mt-2 text-brand-ink/80">
-            To give every child a joyful, safe and caring start to school life, building strong foundations in
-            learning, good habits and confidence through play-based teaching.
-          </p>
+          <p className="mt-2 text-brand-ink/80">{content.about.mission}</p>
         </Reveal>
         <Reveal delay={0.1} className="rounded-3xl bg-pink-50 p-7 sm:p-9">
           <Eye className="size-10 text-brand-pink" />
           <h3 className="mt-4 font-display text-2xl font-bold text-brand-ink">Our Vision</h3>
-          <p className="mt-2 text-brand-ink/80">
-            To raise happy, curious and kind children who love learning and are ready for the world beyond the
-            classroom.
-          </p>
+          <p className="mt-2 text-brand-ink/80">{content.about.vision}</p>
         </Reveal>
       </section>
 
