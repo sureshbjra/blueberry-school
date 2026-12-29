@@ -7,6 +7,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/site/reveal";
+import { SchoolMap } from "@/components/site/school-map";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
@@ -76,12 +77,7 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
-            <div className="grid aspect-video place-items-center rounded-3xl border-2 border-dashed border-brand-purple/30 bg-white p-6 text-center text-brand-ink/60">
-              <div>
-                <MapPin className="mx-auto size-10 text-brand-pink" />
-                <p className="mt-2 font-bold">Map coming soon</p>
-              </div>
-            </div>
+            <SchoolMap />
           </Reveal>
         </div>
       </section>
