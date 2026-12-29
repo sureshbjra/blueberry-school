@@ -56,7 +56,7 @@ export function ClassFinder() {
           className="mt-1.5 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left text-brand-ink outline-none ring-brand-yellow transition focus-visible:ring-4"
         >
           <CalendarDays className="size-5 text-brand-purple" />
-          <span className={cn("flex-1", !birth && "text-brand-ink/45")}>
+          <span className={cn("flex-1", !birth && "text-brand-ink/65")}>
             {birth ? birth.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "Pick a date"}
           </span>
           <ChevronDown className={cn("size-5 text-brand-purple transition-transform", pickerOpen && "rotate-180")} />

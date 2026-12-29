@@ -12,7 +12,7 @@ function Calendar({ className, classNames, showOutsideDays = true, captionLayout
     <DayPicker
       showOutsideDays={showOutsideDays}
       captionLayout={captionLayout}
-      className={cn("p-1 [--cell:2.6rem]", className)}
+      className={cn("p-1 [--cell:2.25rem] min-[380px]:[--cell:2.6rem]", className)}
       classNames={{
         root: "w-fit",
         months: "relative flex flex-col",

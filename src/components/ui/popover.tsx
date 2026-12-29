@@ -17,7 +17,7 @@ function PopoverContent({ className, align = "center", sideOffset = 8, ...props 
         align={align}
         sideOffset={sideOffset}
         collisionPadding={12}
-        className={cn("pop-in z-[70] rounded-3xl border border-brand-purple/10 bg-white p-3 shadow-2xl shadow-brand-purple/20 outline-none", className)}
+        className={cn("pop-in z-[70] max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain rounded-3xl border border-brand-purple/10 bg-white p-3 shadow-2xl shadow-brand-purple/20 outline-none", className)}
         {...props}
       />
     </PopoverPrimitive.Portal>
