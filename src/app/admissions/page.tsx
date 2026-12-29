@@ -12,8 +12,8 @@ import { Reveal } from "@/components/site/reveal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Admissions Open 2026-27: Playgroup, Pre-KG, LKG, UKG",
-  description: "Admissions are open for 2026-27 at Blueberry Kids School, Ammandivilai, Kanyakumari. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp.",
+  title: "Admissions Open 2027-2028: Playgroup, Pre-KG, LKG, UKG",
+  description: "Admissions are open for 2027-2028 at Blueberry Kids School, Ammandivilai, Kanyakumari. See the 4 easy steps, which class suits your child's age, answers to common questions, and send an enquiry on WhatsApp.",
   path: "/admissions/",
 });
 
@@ -43,7 +43,7 @@ export default function AdmissionsPage() {
   return (
     <>
       <JsonLd data={[faqJsonLd(faqs), breadcrumbJsonLd("Admissions", "/admissions/")]} />
-      <PageHero title="Admissions Open" highlight="2026-27" text="Admissions are now open for the 2026-27 school year for Playgroup, Pre-KG, LKG and UKG. Give your child a joyful start at Blueberry Kids School." image="/images/school/school-entrance-1600.webp" />
+      <PageHero title="Admissions Open" highlight="2027-2028" text="Admissions are now open for the 2027-2028 school year for Playgroup, Pre-KG, LKG and UKG. Give your child a joyful start at Blueberry Kids School." image="/images/school/school-entrance-1600.webp" />
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <Reveal className="text-center">

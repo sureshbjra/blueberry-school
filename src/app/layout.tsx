@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Blueberry Kids School",
   },
   description:
-    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for 2026-27.",
+    "Blueberry Kids School in Ammandivilai, Kanyakumari is a joyful, safe play school and preschool with Playgroup, Pre-KG, LKG and UKG classes. Play-based learning, caring teachers and admissions open for 2027-2028.",
   applicationName: "Blueberry Kids School",
   keywords: ["Blueberry Kids School", "Blueberry School Ammandivilai", ...searchKeywords],
   formatDetection: { telephone: true, email: true },

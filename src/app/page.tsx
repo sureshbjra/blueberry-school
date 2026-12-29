@@ -10,7 +10,7 @@ import { Stats } from "@/components/site/stats";
 
 export const metadata: Metadata = pageMeta({
   title: "Blueberry Kids School, Ammandivilai | Play School & Preschool",
-  description: "Looking for a safe, happy play school near Ammandivilai, Colachel or Thuckalay? Blueberry Kids School offers Playgroup, Pre-KG, LKG and UKG for ages 2 to 6, with play-based learning and caring teachers. Admissions open for 2026-27.",
+  description: "Looking for a safe, happy play school near Ammandivilai, Colachel or Thuckalay? Blueberry Kids School offers Playgroup, Pre-KG, LKG and UKG for ages 2 to 6, with play-based learning and caring teachers. Admissions open for 2027-2028.",
   path: "/", absolute: true,
 });
 
