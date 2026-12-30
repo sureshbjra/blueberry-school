@@ -62,7 +62,18 @@ document.addEventListener("submit", (e) => {
   if ("setup" in f.dataset) body.token = location.hash.slice(1);
   busy(btn, async () => { const d = await post(btn.dataset.to ?? f.dataset.form, body); $$("input[type=password]", f).forEach((i) => (i.value = "")); return d; });
 });
+// Phone menu: slides in from the left; Escape, the shaded area or a link closes it.
+const menu = (open) => {
+  const side = $("#side"); if (!side) return;
+  document.body.classList.toggle("menu-open", open);
+  $(".scrim").hidden = !open;
+  $$("[data-menu][aria-expanded]").forEach((m) => m.setAttribute("aria-expanded", String(open)));
+  if (open) $("a", side)?.focus(); else $(".menu-btn")?.focus({ preventScroll: true });
+};
+addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) menu(false); });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-menu]")) return menu(!document.body.classList.contains("menu-open"));
+  if (e.target.closest("#side a") && document.body.classList.contains("menu-open")) document.body.classList.remove("menu-open");
   const g = e.target.closest("a[data-go]");
   if (g) { g.classList.add("busy"); $("span", g).textContent = "Opening…"; return; }
   const b = e.target.closest("button");

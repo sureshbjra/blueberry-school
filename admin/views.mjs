@@ -8,14 +8,34 @@ export const when = (d) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia
 
 import { sections } from "./schema.mjs";
 
+// Small line icons for the menu (24x24, stroked with currentColor).
+const ICON = {
+  home: "M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10",
+  people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10c0-3.3 3.1-6 7-6s7 2.7 7 6M16 3.5a4 4 0 0 1 0 7.5M18 15c2.4.7 4 2.9 4 6",
+  vehicles: "M3 16V7a2 2 0 0 1 2-2h11l4 5v6M3 16h18M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3 10h17",
+  page: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7",
+  database: "M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3Zm-8-3v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  signin: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  site: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  account: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5",
+};
+const icon = (k) => raw(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`);
+
 export function page({ title, body, s, at, waiting, refresh }) {
   if (!s) return authPage({ title, body, refresh });
-  const link = (to, label, badge) => html`<a href="/admin${to ? `/${to}` : ""}"${at === to ? raw(' aria-current="page"') : ""}>${label}${badge ? html` <span class="badge">${badge}</span>` : ""}</a>`;
-  return html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  const link = (to, label, ic, badge) => html`<a href="/admin${to ? `/${to}` : ""}"${at === to ? raw(' aria-current="page"') : ""}>${icon(ic)}<span>${label}</span>${badge ? html` <span class="badge">${badge}</span>` : ""}</a>`;
+  const group = (label, items) => (items.filter(Boolean).length ? html`<p class="nav-h">${label}</p>${items}` : "");
+  const menu = html`${group("School", [link("", "Home", "home", waiting), s.can("people") && link("people", "People", "people"), s.can("vehicles") && link("vehicles", "Vehicles", "vehicles")])}
+    ${s.can("website") ? group("Website", Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title, "page"))) : ""}
+    ${group("Settings", [s.can("database") && link("database", "Database", "database"), s.can("signin") && link("signin", "Sign-in settings", "signin"), s.can("activity") && link("activity", "Activity", "activity"), link("account", "My account", "account")])}
+    <a href="/" target="_blank" rel="noopener" class="out">${icon("site")}<span>View website</span></a>`;
+  return html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#26443a">
 <title>${title} · Blueberry dashboard</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/admin/assets/app.css"><script src="/admin/assets/app.js" defer></script></head>
-<body data-csrf="${s.csrf}"><header><a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="40" height="38"> Blueberry dashboard</a>
-<div class="me"><a href="/admin/account">${s.name}</a> <span class="tag">${s.roleLabel}</span> <button class="quiet small" data-post="/admin/api/logout">Sign out</button></div></header>
-<div class="layout"><nav aria-label="Dashboard">${link("", "Home", waiting)}${s.can("people") ? link("people", "People") : ""}${s.can("vehicles") ? link("vehicles", "Vehicles") : ""}${s.can("website") ? html`<hr>${Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title))}` : ""}${s.can("database") || s.can("signin") || s.can("activity") ? raw("<hr>") : ""}${s.can("database") ? link("database", "Database") : ""}${s.can("signin") ? link("signin", "Sign-in settings") : ""}${s.can("activity") ? link("activity", "Activity") : ""}<a href="/" target="_blank" rel="noopener">View website ↗</a></nav>
+<body class="dash" data-csrf="${s.csrf}"><header class="top"><button type="button" class="menu-btn" data-menu aria-controls="side" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
+<a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="36" height="34"><span>Blueberry <b>dashboard</b></span></a>
+<div class="me"><a href="/admin/account" class="who"><span class="avatar" aria-hidden="true">${(s.name[0] ?? "?").toUpperCase()}</span><span class="who-t"><b>${s.name}</b><small>${s.roleLabel}</small></span></a><button class="quiet small out-btn" data-post="/admin/api/logout">Sign out</button></div></header>
+<div class="layout"><nav id="side" class="side" aria-label="Dashboard"><div class="side-top"><b>Menu</b><button type="button" class="close" data-menu aria-label="Close menu">×</button></div>${menu}</nav><div class="scrim" data-menu hidden></div>
 <main><h1>${title}</h1>${body}</main></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
 }
 
