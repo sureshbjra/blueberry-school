@@ -45,8 +45,10 @@ export async function checkPassword(name, password) {
 export const NAME = /^[a-z0-9][a-z0-9._-]{2,30}$/;
 export const passwordProblem = (p) => (typeof p !== "string" || p.length < 10 ? "Use at least 10 characters." : p.length > 200 ? "That password is too long." : null);
 
-export const users = () => Object.entries(load().users).map(([name, u]) => ({ name, role: u.role, since: u.since, google: u.google?.email ?? null, password: Boolean(u.hash) }));
-export const user = (name) => { const s = load(); return Object.hasOwn(s.users, name) ? { name, role: s.users[name].role, v: s.users[name].v, google: s.users[name].google?.email ?? null, password: Boolean(s.users[name].hash) } : null; };
+const linked = (u, p) => (u[p]?.sub ? u[p].email ?? "connected" : null);
+const view = (name, u) => ({ name, role: u.role, since: u.since, v: u.v, email: invited(u), google: linked(u, "google"), facebook: linked(u, "facebook"), password: Boolean(u.hash) });
+export const users = () => Object.entries(load().users).map(([name, u]) => view(name, u));
+export const user = (name) => { const s = load(); return Object.hasOwn(s.users, name) ? view(name, s.users[name]) : null; };
 export async function setPassword(name, password) {
   const h = await hash(password);
   change((s) => { s.users[name].hash = h; s.users[name].v = randomBytes(6).toString("hex"); }); // a new v signs out old sessions
@@ -87,42 +89,51 @@ export async function acceptInvite(token, name, password) {
   });
 }
 
-// Google accounts. A login can have one Google account linked to it: either the person connects it
-// from My account, or the owner adds them by Gmail address and their first Google sign-in links it.
-// A Google account that isn't linked to a login can't get in.
+// Google and Facebook accounts. A login can have one of each linked to it: either the person connects
+// it from My account, or the owner adds them by email address and their first sign-in with an account
+// whose confirmed email is that address links it. An account that isn't linked to a login can't get in.
+export const PROVIDERS = ["google", "facebook"];
 export const EMAIL = /^[^\s@]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/;
 const norm = (e) => String(e ?? "").trim().toLowerCase();
-const owns = (s, sub, email) => Object.entries(s.users).find(([, u]) => (sub && u.google?.sub === sub) || (email && u.google?.email === email));
-export const googleUser = (sub, email) => change((s) => {
-  const found = Object.entries(s.users).find(([, u]) => u.google?.sub === sub) ?? Object.entries(s.users).find(([, u]) => u.google && !u.google.sub && u.google.email === norm(email));
+// The address the owner added someone with. Logins added before Facebook existed kept it in google.email.
+const invited = (u) => u.email ?? (u.google && !u.google.sub ? u.google.email : null);
+const owns = (s, p, sub) => Object.entries(s.users).find(([, u]) => sub && u[p]?.sub === sub);
+const usesEmail = (s, email) => Object.entries(s.users).find(([, u]) => invited(u) === email || PROVIDERS.some((p) => u[p]?.email === email));
+export const socialUser = (p, sub, email) => change((s) => {
+  email = norm(email);
+  const found = owns(s, p, sub) ?? (email ? Object.entries(s.users).find(([, u]) => !u[p]?.sub && invited(u) === email) : null);
   if (!found) return null;
   const [name, u] = found;
-  u.google = { email: norm(email), sub, since: u.google.since ?? new Date().toISOString() }; // keeps the email up to date if they change it at Google
+  u.email = invited(u) ?? undefined;
+  u[p] = { email: email || u[p]?.email || null, sub, since: u[p]?.sub ? u[p].since : new Date().toISOString() }; // keeps the email up to date
   return { name, role: u.role };
 });
-export const linkGoogle = (name, { sub, email }) => change((s) => {
-  const other = owns(s, sub, norm(email));
-  if (other && other[0] !== name) return { error: `That Google account is already used by ${other[0]}.` };
+export const linkSocial = (p, name, { sub, email }) => change((s) => {
+  const other = owns(s, p, sub);
+  const label = p === "google" ? "Google" : "Facebook";
+  if (other && other[0] !== name) return { error: `That ${label} account is already used by ${other[0]}.` };
   if (!Object.hasOwn(s.users, name)) return { error: "This login no longer exists." };
-  s.users[name].google = { email: norm(email), sub, since: new Date().toISOString() };
+  s.users[name].email = invited(s.users[name]) ?? undefined;
+  s.users[name][p] = { email: norm(email) || null, sub, since: new Date().toISOString() };
   return { ok: true };
 });
-export const unlinkGoogle = (name) => change((s) => {
+export const unlinkSocial = (p, name) => change((s) => {
   const u = s.users[name];
-  if (!u?.google) return { ok: true };
-  if (!u.hash) return { error: "You sign in only with Google, so it can't be disconnected. Ask the owner for a password link first." };
-  delete u.google;
+  if (!u?.[p]) return { ok: true };
+  if (!u.hash && !PROVIDERS.some((q) => q !== p && u[q]?.sub)) return { error: "This is the only way you sign in, so it can't be disconnected. Ask the owner for a password link first." };
+  u.email = invited(u) ?? undefined;
+  delete u[p];
   return { ok: true };
 });
-export const addGoogleUser = (email, role = "developer") => change((s) => {
+export const addEmailUser = (email, role = "developer") => change((s) => {
   email = norm(email);
   if (!EMAIL.test(email)) return { error: "Enter a full email address, like name@gmail.com" };
-  const other = owns(s, null, email);
-  if (other) return { error: `That Google account is already used by ${other[0]}.` };
+  const other = usesEmail(s, email);
+  if (other) return { error: `That email address is already used by ${other[0]}.` };
   const base = email.split("@")[0].replace(/[^a-z0-9._-]/g, "").replace(/^[._-]+/, "").slice(0, 24).padEnd(3, "0");
   let name = base;
   for (let n = 2; Object.hasOwn(s.users, name); n++) name = `${base}${n}`;
-  s.users[name] = { role, since: new Date().toISOString(), hash: null, v: randomBytes(6).toString("hex"), google: { email, sub: null } };
+  s.users[name] = { role, since: new Date().toISOString(), hash: null, v: randomBytes(6).toString("hex"), email };
   return { name };
 });
 

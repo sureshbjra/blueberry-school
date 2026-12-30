@@ -3,11 +3,11 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import * as db from "./db.mjs";
-import * as google from "./google.mjs";
 import * as site from "./publish.mjs";
+import * as social from "./social.mjs";
 import { Invalid, sections, validate } from "./schema.mjs";
 import * as store from "./store.mjs";
-import { editForm, html, page, raw, when } from "./views.mjs";
+import { authCard, editForm, html, page, raw, when } from "./views.mjs";
 
 const ORIGIN = process.env.ADMIN_ORIGIN ?? "https://blueberryschool.in";
 const PORT = Number(process.env.PORT ?? 3102);
@@ -71,51 +71,59 @@ async function runAction(key, params, by, approver) {
 const pub = { label: "Publish the website" };
 const actionLabel = (a) => (a === "publish" ? pub.label : db.actions[a].label);
 
-// ---- Google sign-in
-const CALLBACK = `${ORIGIN}/admin/google/callback`;
-const STATE_COOKIE = "__Secure-bbg";
-async function googleStart(req, res, url, s) {
+// ---- Google and Facebook sign-in
+const callback = (p) => `${ORIGIN}/admin/${p}/callback`;
+const stateCookie = (p, v, age) => `__Secure-bbs=${v}; Path=/admin/${p}; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+async function socialStart(p, req, res, url, s) {
   const mode = url.searchParams.get("for") === "link" ? "link" : "login";
   if (mode === "link" && !s) return go(res, "/admin/login");
   if (mode === "login" && s) return go(res, "/admin");
-  if (blocked(ipOf(req), "google")) throw new Refuse(429, "Too many tries. Wait 15 minutes and try again.");
-  const { state, url: to } = await google.start({ mode, sessionKey: s?.key, redirectUri: CALLBACK });
-  // Lax, because Google sends the person back here from its own site.
-  res.setHeader("Set-Cookie", `${STATE_COOKIE}=${state}; Path=/admin/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  if (blocked(ipOf(req), "social")) throw new Refuse(429, "Too many tries. Wait 15 minutes and try again.");
+  const { state, url: to } = await social.start(p, { mode, sessionKey: s?.key, redirectUri: callback(p) });
+  // Lax, because the provider sends the person back here from its own site.
+  res.setHeader("Set-Cookie", stateCookie(p, state, 600));
   return go(res, to);
 }
-async function googleBack(req, res, url) {
+async function socialBack(p, req, res, url) {
+  const label = social.providers[p].label;
   const state = url.searchParams.get("state") ?? "";
-  const mine = new RegExp(`(?:^|;\\s*)${STATE_COOKIE}=([\\w-]+)`).exec(req.headers.cookie ?? "")?.[1];
-  res.setHeader("Set-Cookie", `${STATE_COOKIE}=; Path=/admin/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
-  const p = google.take(state);
-  if (!p || mine !== state) throw new Refuse(400, "This sign-in took too long or was started in another browser. Please try again.");
-  if (url.searchParams.has("error") || !url.searchParams.get("code")) throw new Refuse(400, "Google sign-in was cancelled.");
-  const who = await google.finish(p, url.searchParams.get("code"));
-  if (p.mode === "link") {
-    const s = byKey(p.sessionKey); // the dashboard cookie isn't sent on the way back from Google, so the sign-in remembers whose it was
-    if (!s) throw new Refuse(401, "Your dashboard session ended. Sign in and connect Google again.");
-    const r = store.linkGoogle(s.name, who);
+  const mine = /(?:^|;\s*)__Secure-bbs=([\w-]+)/.exec(req.headers.cookie ?? "")?.[1];
+  res.setHeader("Set-Cookie", stateCookie(p, "", 0));
+  const pend = social.take(p, state);
+  if (!pend || mine !== state) throw new Refuse(400, "This sign-in took too long or was started in another browser. Please try again.");
+  if (url.searchParams.has("error") || !url.searchParams.get("code")) throw new Refuse(400, `${label} sign-in was cancelled.`);
+  const who = await social.finish(p, pend, url.searchParams.get("code"));
+  const shown = who.email ?? `this ${label} account`;
+  if (pend.mode === "link") {
+    const s = byKey(pend.sessionKey); // the dashboard cookie isn't sent on the way back from the provider, so the sign-in remembers whose it was
+    if (!s) throw new Refuse(401, `Your dashboard session ended. Sign in and connect ${label} again.`);
+    const r = store.linkSocial(p, s.name, who);
     if (r.error) throw new Refuse(409, r.error);
-    store.log(s.name, `Connected the Google account ${who.email}`);
-    return landing(res, "/admin/account");
+    store.log(s.name, `Connected the ${label} account ${shown}`);
+    return landing(res, "/admin/account", `${label} connected`);
   }
   const ip = ipOf(req);
-  if (blocked(ip, "google")) throw new Refuse(429, "Too many tries. Wait 15 minutes and try again.");
-  const u = store.googleUser(who.sub, who.email);
+  if (blocked(ip, "social")) throw new Refuse(429, "Too many tries. Wait 15 minutes and try again.");
+  const u = store.socialUser(p, who.sub, who.email);
   if (!u) {
-    failed(ip, "google");
-    store.log("google", `Refused a Google sign-in from ${who.email}`);
-    throw new Refuse(403, `The Google account ${who.email} can't open this dashboard. Ask the owner to add it on the People page.`);
+    failed(ip, "social");
+    store.log(p, `Refused a ${label} sign-in from ${shown}`);
+    throw new Refuse(403, who.email
+      ? `The ${label} account ${who.email} can't open this dashboard. Ask the owner to add that email address on the People page.`
+      : `This ${label} account doesn't share an email address, so it can only be used after it is connected from My account.`);
   }
   signIn(res, u);
-  store.log(u.name, "Signed in with Google");
-  return landing(res, "/admin");
+  store.log(u.name, `Signed in with ${label}`);
+  return landing(res, "/admin", `Welcome, ${u.name}`);
 }
-// A plain page that moves on by itself. A redirect straight from Google's site wouldn't carry the
+// A page that moves on by itself. A redirect straight from the provider's site wouldn't carry the
 // dashboard cookie (SameSite=Strict), so the next page is opened from here instead.
-const landing = (res, to) => send(res, html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0;url=${to}"><title>Blueberry dashboard</title><link rel="stylesheet" href="/admin/assets/app.css"></head><body><div class="single"><section class="card narrow"><h2>All set</h2><p><a class="button" href="${to}">Continue to the dashboard</a></p></section></div></body></html>`);
-const googleMark = raw('<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>');
+const landing = (res, to, title) => send(res, page({ title, refresh: to, body: authCard({ title, lead: "Opening your dashboard…", tick: true, body: html`<a class="button go wide" href="${to}"><span>Continue</span></a>` }) }));
+const marks = {
+  google: raw('<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>'),
+  facebook: raw('<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg>'),
+};
+const providerButton = (p, verb, extra = "") => html`<a class="button social ${p}${extra}" href="/admin/${p}/start${verb === "link" ? "?for=link" : ""}" data-go>${marks[p]}<span>${verb === "link" ? `Connect my ${social.providers[p].label} account` : p === "google" ? "Sign in with Google" : "Continue with Facebook"}</span></a>`;
 
 // ---- pages
 const statusCard = () => html`<section class="card" data-publish="${site.job.state}"><h2>Website</h2><p data-job>${site.job.message || "Saved changes go on the website when you publish."}</p><button data-post="/admin/api/publish" data-busy="Starting…">Publish to the website</button></section>`;
@@ -167,45 +175,59 @@ const pages = {
   async signin(s) {
     if (!s.owner) throw new Refuse(403, "Only the owner can see this page.");
     const d = await db.status();
-    const g = d.ok && d.settings ? await google.config() : null;
-    const help = html`<section class="card"><h2>What to do in Google Cloud</h2><ol>
-      <li>Open console.cloud.google.com, choose or create a project, and set up the <b>OAuth consent screen</b> (Google Auth Platform).</li>
-      <li>Under <b>Clients</b>, create an OAuth client of type <b>Web application</b>.</li>
-      <li>Authorised JavaScript origin: <code>${ORIGIN}</code></li>
-      <li>Authorised redirect URI: <code>${CALLBACK}</code></li>
-      <li>Copy the Client ID and client secret into the form here.</li></ol></section>`;
-    if (!g) return ["Sign-in settings", html`<section class="card notice"><h2>The database isn't ready</h2><p>${!d.ok ? d.error : "Open Database and press Create tables once more. It adds the table for these settings and changes nothing else."}</p><p><a class="button" href="/admin/database">Open database setup</a></p></section>${help}`];
-    return ["Sign-in settings", html`<section class="card"><h2>Sign in with Google</h2>
-        <p class="state ${g.enabled ? "good" : "bad"}">${g.enabled ? "On. People whose Google account is linked to their login can use it." : "Off. Everyone signs in with a username and password."}</p>
-        ${g.secretLost ? html`<p class="notice card">The saved client secret can't be read on this server any more. Enter it again.</p>` : ""}
+    const help = {
+      google: html`<details class="card"><summary><h2>What to do in Google Cloud</h2></summary><ol>
+        <li>Open console.cloud.google.com, choose or create a project, and set up the <b>OAuth consent screen</b> (Google Auth Platform).</li>
+        <li>Under <b>Clients</b>, create an OAuth client of type <b>Web application</b>.</li>
+        <li>Authorised JavaScript origin: <code>${ORIGIN}</code></li>
+        <li>Authorised redirect URI: <code>${callback("google")}</code></li>
+        <li>Copy the Client ID and client secret into the form above.</li></ol></details>`,
+      facebook: html`<details class="card"><summary><h2>What to do in Meta for Developers</h2></summary><ol>
+        <li>Open developers.facebook.com, go to <b>My Apps</b> and create an app with the use case <b>Authenticate and request data from users with Facebook Login</b>.</li>
+        <li>In that use case, make sure the <b>email</b> permission is added next to public_profile.</li>
+        <li>In <b>Facebook Login &gt; Settings</b>, turn on Client OAuth login, Web OAuth login and Enforce HTTPS, and add this Valid OAuth Redirect URI: <code>${callback("facebook")}</code></li>
+        <li>In <b>App settings &gt; Basic</b>, add the app domain <code>${new URL(ORIGIN).hostname}</code>, a Privacy Policy URL and an app icon, then copy the App ID and App secret into the form above.</li>
+        <li>Switch the app from <b>Development</b> to <b>Live</b>. Until then only people with a role on the app can sign in with Facebook.</li></ol></details>`,
+    };
+    if (!(d.ok && d.settings)) return ["Sign-in settings", html`<section class="card notice"><h2>The database isn't ready</h2><p>${!d.ok ? d.error : "Open Database and press Create tables once more. It adds the table for these settings and changes nothing else."}</p><p><a class="button" href="/admin/database">Open database setup</a></p></section>${help.google}${help.facebook}`];
+    const cards = await Promise.all(social.names.map(async (p) => {
+      const x = social.providers[p], g = await social.config(p);
+      return html`<section class="card provider ${p}"><h2>${marks[p]} ${p === "google" ? "Sign in with Google" : "Continue with Facebook"}</h2>
+        <p class="state ${g.enabled ? "good" : "bad"}">${g.enabled ? `On. People added by email, and people who connected ${x.label} in My account, can use it.` : "Off."}</p>
+        ${g.secretLost ? html`<p class="notice card">The saved ${x.secretLabel.toLowerCase()} can't be read on this server any more. Enter it again.</p>` : ""}
         ${g.updatedAt ? html`<p><small>Last changed ${when(g.updatedAt)} by ${g.updatedBy}</small></p>` : ""}
-        <form data-form="/admin/api/signin">
-          <label class="field">Client ID<input name="clientId" value="${g.clientId}" required spellcheck="false" autocomplete="off" placeholder="1234567890-abc123.apps.googleusercontent.com"></label>
-          <label class="field">Client secret<input type="password" name="secret" autocomplete="off" spellcheck="false"><small>${g.hasSecret ? "A secret is saved. Leave this empty to keep it. It is never shown again." : "It is stored encrypted and never shown again."}</small></label>
-          <label class="check"><input type="checkbox" name="enabled"${g.enabled || !g.clientId ? raw(" checked") : ""}> Turn on Google sign-in</label>
-          ${confirmBox}<button>Save</button></form></section>
-      ${g.clientId ? html`<section class="card"><h2>Remove the Google keys</h2><p>Turns Google sign-in off and deletes the Client ID and secret from the database.</p><form data-form="/admin/api/signin/remove" data-ask="Remove the Google keys and turn Google sign-in off?">${confirmBox}<button class="quiet danger">Remove keys</button></form></section>` : ""}
-      ${help}`];
+        <form data-form="/admin/api/signin/${p}">
+          <label class="field">${x.idLabel}<input name="clientId" value="${g.clientId}" required spellcheck="false" autocomplete="off" inputmode="${p === "facebook" ? "numeric" : "text"}" placeholder="${p === "google" ? "1234567890-abc123.apps.googleusercontent.com" : "123456789012345"}"></label>
+          <label class="field">${x.secretLabel}<input type="password" name="secret" autocomplete="off" spellcheck="false"><small>${g.hasSecret ? "A secret is saved. Leave this empty to keep it. It is never shown again." : "It is stored encrypted and never shown again."}</small></label>
+          <label class="check"><input type="checkbox" name="enabled"${g.enabled || !g.clientId ? raw(" checked") : ""}> Turn on ${x.label} sign-in</label>
+          ${confirmBox}<button>Save</button></form>
+        ${g.clientId ? html`<form class="remove" data-form="/admin/api/signin/${p}/remove" data-ask="Remove the ${x.label} keys and turn ${x.label} sign-in off?"><p>Remove the ${x.label} keys: turns ${x.label} sign-in off and deletes them from the database.</p>${confirmBox}<button class="quiet danger">Remove keys</button></form>` : ""}
+        </section>${help[p]}`;
+    }));
+    return ["Sign-in settings", cards];
   },
   async people(s) {
     if (!s.owner) throw new Refuse(403, "Only the owner can see this page.");
-    const g = await google.enabled();
-    return ["People", html`<section class="card"><h2>Who can sign in</h2><ul class="plain">${store.users().map((u) => html`<li><b>${u.name}</b> <span class="tag">${u.role}</span>${u.google ? html` <span class="tag">Google: ${u.google}</span>` : ""}${u.role === "owner" ? "" : html`<form data-form="/admin/api/people/${u.name}/remove" class="inline"><input type="password" name="confirm" placeholder="Your password" aria-label="Your dashboard password" autocomplete="current-password" required><button class="quiet small">Remove</button><button class="quiet small" data-to="/admin/api/people/${u.name}/reset">New password link</button></form>`}</li>`)}</ul></section>
+    const on = await social.anyEnabled(), any = Object.values(on).some(Boolean);
+    const tags = (u) => html`${u.email ? html` <span class="tag">${u.email}</span>` : ""}${social.names.map((p) => (u[p] ? html` <span class="tag ${p}">${social.providers[p].label}: ${u[p]}</span>` : ""))}`;
+    return ["People", html`<section class="card"><h2>Who can sign in</h2><ul class="plain">${store.users().map((u) => html`<li><b>${u.name}</b> <span class="tag">${u.role}</span>${tags(u)}${u.role === "owner" ? "" : html`<form data-form="/admin/api/people/${u.name}/remove" class="inline"><input type="password" name="confirm" placeholder="Your password" aria-label="Your dashboard password" autocomplete="current-password" required><button class="quiet small">Remove</button><button class="quiet small" data-to="/admin/api/people/${u.name}/reset">New password link</button></form>`}</li>`)}</ul></section>
       <section class="card"><h2>Add a developer</h2><p>Developers can edit content. Publishing and every database change wait for your approval.</p><form data-form="/admin/api/people">${confirmBox}<button>Create an invitation link</button></form><p class="link" data-link hidden></p></section>
-      <section class="card"><h2>Add a developer by Gmail address</h2><p>They sign in with that Google account and need no password. ${g ? "" : html`<b>Google sign-in is off.</b> Turn it on in <a href="/admin/signin">Sign-in settings</a> first.`}</p><form data-form="/admin/api/people"><label class="field">Gmail or Google account email<input type="email" name="email" required autocomplete="off" spellcheck="false"></label>${confirmBox}<button>Add</button></form></section>`];
+      <section class="card"><h2>Add a developer by email address</h2><p>They sign in with the Google or Facebook account that uses this email address, and need no password. ${any ? "" : html`<b>Google and Facebook sign-in are off.</b> Turn one on in <a href="/admin/signin">Sign-in settings</a> first.`}</p><form data-form="/admin/api/people"><label class="field">Email address<input type="email" name="email" required autocomplete="off" spellcheck="false"></label>${confirmBox}<button>Add</button></form></section>`];
   },
   async activity() {
     return ["Activity", html`<section class="card"><ul class="plain">${store.activity().map((a) => html`<li><small>${when(a.at)}</small><br><b>${a.who}</b> ${a.what}</li>`)}</ul></section>`];
   },
   async account(s) {
-    const me = store.user(s.name), g = await google.enabled();
-    const gcard = me.google
-      ? html`<section class="card"><h2>Google account</h2><p>Connected: <b>${me.google}</b>. You can use <b>Sign in with Google</b>.</p>${me.password ? html`<button class="quiet" data-post="/admin/api/google/unlink" data-ask="Disconnect this Google account? You'll sign in with your password only.">Disconnect</button>` : ""}</section>`
-      : g ? html`<section class="card"><h2>Google account</h2><p>Connect your Google account to sign in with Google instead of typing your password.</p><a class="button google" href="/admin/google/start?for=link">${googleMark} Connect my Google account</a></section>` : "";
+    const me = store.user(s.name), on = await social.anyEnabled();
+    const cards = social.names.map((p) => {
+      const x = social.providers[p];
+      if (me[p]) return html`<section class="card"><h2>${x.label} account</h2><p>Connected${me[p] === "connected" ? "" : html`: <b>${me[p]}</b>`}. You can use ${p === "google" ? "Sign in with Google" : "Continue with Facebook"}.</p><button class="quiet" data-post="/admin/api/social/${p}/unlink" data-ask="Disconnect this ${x.label} account?">Disconnect</button></section>`;
+      return on[p] ? html`<section class="card"><h2>${x.label} account</h2><p>Connect your ${x.label} account to sign in with it instead of typing your password.</p>${providerButton(p, "link")}</section>` : "";
+    });
     const pw = me.password
       ? html`<section class="card"><h2>Change my password</h2><form data-form="/admin/api/account"><label class="field">Current password<input type="password" name="confirm" autocomplete="current-password" required></label><label class="field">New password<input type="password" name="password" minlength="10" autocomplete="new-password" required><small>At least 10 characters.</small></label><button>Change password</button></form></section>`
-      : html`<section class="card"><h2>Password</h2><p>You sign in with Google and have no password. The owner can send you a password link if you need one.</p></section>`;
-    return ["My account", html`${gcard}${pw}`];
+      : html`<section class="card"><h2>Password</h2><p>You sign in with Google or Facebook and have no password. The owner can send you a password link if you need one.</p></section>`;
+    return ["My account", html`${cards}${pw}`];
   },
 };
 
@@ -251,29 +273,31 @@ const api = {
     if (r.action === "publish") return startPublish(r.by, s.name);
     return { message: await runAction(r.action, r.params, r.by, s.name), reload: true };
   },
-  async signin(req, s, body, verb) {
+  async signin(req, s, body, p, verb) {
+    if (!social.names.includes(p)) throw new Refuse(404, "Not found.");
     await ownerOnly(req, s, body);
-    if (verb === "remove") { await google.remove(s.name); store.log(s.name, "Removed the Google sign-in keys"); return { message: "Google sign-in is off and its keys were deleted.", reload: true }; }
+    const label = social.providers[p].label;
+    if (verb === "remove") { await social.remove(p, s.name); store.log(s.name, `Removed the ${label} sign-in keys`); return { message: `${label} sign-in is off and its keys were deleted.`, reload: true }; }
     if (verb !== undefined) throw new Refuse(404, "Not found.");
     const on = body.enabled === "on";
-    await google.save({ clientId: body.clientId, secret: body.secret, enabled: on }, s.name);
-    store.log(s.name, `Saved the Google sign-in settings (${on ? "on" : "off"})`);
-    return { message: on ? "Saved. Google sign-in is on." : "Saved. Google sign-in is off.", reload: true };
+    await social.save(p, { clientId: body.clientId, secret: body.secret, enabled: on }, s.name);
+    store.log(s.name, `Saved the ${label} sign-in settings (${on ? "on" : "off"})`);
+    return { message: on ? `Saved. ${label} sign-in is on.` : `Saved. ${label} sign-in is off.`, reload: true };
   },
-  async google(req, s, body, verb) {
-    if (verb !== "unlink") throw new Refuse(404, "Not found.");
-    const r = store.unlinkGoogle(s.name);
+  async social(req, s, body, p, verb) {
+    if (!social.names.includes(p) || verb !== "unlink") throw new Refuse(404, "Not found.");
+    const r = store.unlinkSocial(p, s.name);
     if (r.error) throw new Refuse(400, r.error);
-    store.log(s.name, "Disconnected their Google account");
-    return { message: "Google account disconnected.", reload: true };
+    store.log(s.name, `Disconnected their ${social.providers[p].label} account`);
+    return { message: `${social.providers[p].label} account disconnected.`, reload: true };
   },
   async people(req, s, body, name, verb) {
     await ownerOnly(req, s, body);
     if (name === undefined && body.email !== undefined) {
-      const r = store.addGoogleUser(body.email);
+      const r = store.addEmailUser(body.email);
       if (r.error) throw new Refuse(400, r.error);
-      store.log(s.name, `Added ${r.name} (${String(body.email).trim().toLowerCase()}) to sign in with Google`);
-      return { message: `Added as ${r.name}. They can now use Sign in with Google.`, reload: true };
+      store.log(s.name, `Added ${r.name} (${String(body.email).trim().toLowerCase()}) to sign in with Google or Facebook`);
+      return { message: `Added as ${r.name}. They can now sign in with Google or Facebook.`, reload: true };
     }
     if (name === undefined) { store.log(s.name, "Created a developer invitation"); return { link: `${ORIGIN}/admin/setup#${store.invite({ role: "developer" })}`, message: "Send this link to the developer. It works once, for 24 hours." }; }
     const u = store.user(name);
@@ -314,10 +338,24 @@ async function handle(req, res) {
   if (req.method === "GET" || req.method === "HEAD") {
     if (a === "assets" && Object.hasOwn(assets, b ?? "")) { res.writeHead(200, { "Content-Type": assets[b], "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(new URL(`public/${b}`, import.meta.url))); }
     const s = session(req);
-    if (a === "google" && b === "start") return googleStart(req, res, url, s);
-    if (a === "google" && b === "callback") return googleBack(req, res, url);
-    if (a === "login") return s ? go(res, "/admin") : send(res, page({ title: "Sign in", body: html`<section class="card narrow"><h2>Sign in</h2>${(await google.enabled()) ? html`<a class="button google wide" href="/admin/google/start">${googleMark} Sign in with Google</a><p class="or"><span>or</span></p>` : ""}<form data-form="/admin/api/login"><label class="field">Username<input name="name" autocomplete="username" autocapitalize="none" required></label><label class="field">Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form></section>` }));
-    if (a === "setup") return send(res, page({ title: "Set your password", body: html`<section class="card narrow"><h2>Set up your login</h2><form data-form="/admin/api/setup" data-setup><label class="field" data-newname>Choose a username<input name="name" autocomplete="username" autocapitalize="none" pattern="[a-z0-9][a-z0-9._\\-]{2,30}"><small>Small letters and numbers, at least 3.</small></label><label class="field">Choose a password<input type="password" name="password" minlength="10" autocomplete="new-password" required><small>At least 10 characters.</small></label><button>Save and sign in</button></form></section>` }));
+    if (social.names.includes(a) && b === "start") return socialStart(a, req, res, url, s);
+    if (social.names.includes(a) && b === "callback") return socialBack(a, req, res, url);
+    if (a === "login") {
+      if (s) return go(res, "/admin");
+      const on = await social.anyEnabled(), list = social.names.filter((p) => on[p]);
+      return send(res, page({ title: "Sign in", body: authCard({
+        title: "Welcome back", lead: "Sign in to update the Blueberry Kids School website.",
+        body: html`${list.length ? html`<div class="socials">${list.map((p) => providerButton(p, "login"))}</div><p class="or"><span>or use your username</span></p>` : ""}
+          <form class="login" data-form="/admin/api/login">
+            <label class="float"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg><input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder=" " required><span>Username</span></label>
+            <label class="float"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2Zm-8-2a3 3 0 0 1 6 0v2H9V7Zm4 9.7V18h-2v-1.3a2 2 0 1 1 2 0Z"/></svg><input type="password" name="password" autocomplete="current-password" placeholder=" " required><span>Password</span><button type="button" class="reveal" data-reveal aria-label="Show password" aria-pressed="false"></button></label>
+            <p class="caps" data-caps hidden>Caps Lock is on</p>
+            <button class="go"><span>Sign in</span></button>
+          </form>` }) }));
+    }
+    if (a === "setup") return send(res, page({ title: "Set your password", body: authCard({
+      title: "Set up your login", lead: "Choose the username and password you'll use for the dashboard.",
+      body: html`<form data-form="/admin/api/setup" data-setup><label class="field" data-newname>Choose a username<input name="name" autocomplete="username" autocapitalize="none" pattern="[a-z0-9][a-z0-9._\\-]{2,30}"><small>Small letters and numbers, at least 3.</small></label><label class="field">Choose a password<input type="password" name="password" minlength="10" autocomplete="new-password" required><small>At least 10 characters.</small></label><button class="go"><span>Save and sign in</span></button></form>` }) }));
     if (!s) return go(res, "/admin/login");
     if (a === "photo") {
       const f = site.uploadFile(b ?? "");
@@ -380,12 +418,12 @@ http.createServer((req, res) => {
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   handle(req, res).catch((e) => {
-    const known = e instanceof Refuse || e instanceof Invalid || e instanceof db.DbError || e instanceof google.GoogleError;
+    const known = e instanceof Refuse || e instanceof Invalid || e instanceof db.DbError || e instanceof social.SocialError;
     const status = e.status ?? (known ? 400 : e instanceof SyntaxError || e instanceof URIError ? 400 : 500);
     if (!known && status === 500) console.error(req.method, req.url.split("?")[0], e.stack); // never the request body
     const message = known ? e.message : "Something went wrong. Please try again.";
     if (res.headersSent) return res.end();
     if (req.method === "POST") return json(res, status, { error: message });
-    send(res, page({ title: "Sorry", body: html`<section class="card narrow"><h2>${message}</h2><p><a href="/admin">Back to the dashboard</a></p></section>` }), status);
+    send(res, page({ title: "Sorry", body: authCard({ title: "Something stopped", lead: message, body: html`<a class="button wide" href="/admin">Back to the dashboard</a>`, sad: true }) }), status);
   });
 }).listen(PORT, "127.0.0.1", () => console.log(`Dashboard on 127.0.0.1:${PORT}`));

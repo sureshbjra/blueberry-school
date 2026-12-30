@@ -9,8 +9,11 @@ async function post(url, body, isFile) {
   if (!r.ok) throw new Error(d.error);
   return d;
 }
-function done(d) {
-  if (d.go) return location.assign(d.go);
+function done(d, btn) {
+  if (d.go) {
+    if (btn && btn.classList.contains("go")) { btn.classList.add("ok"); return setTimeout(() => location.assign(d.go), 550); }
+    return location.assign(d.go);
+  }
   if (d.job) return watch();
   if (d.link) { const p = $("[data-link]") ?? $("main").appendChild(Object.assign(document.createElement("p"), { className: "link" })); p.hidden = false; p.textContent = d.link; }
   if (d.reload) { if (d.message) sessionStorage.setItem("toast", d.message); dirty(false); return location.reload(); }
@@ -18,7 +21,12 @@ function done(d) {
 }
 async function busy(btn, fn) {
   if (btn) btn.disabled = true;
-  try { done(await fn()); } catch (e) { toast(e.message || "No connection. Try again.", true); } finally { if (btn) btn.disabled = false; }
+  try { done(await fn(), btn); }
+  catch (e) {
+    toast(e.message || "No connection. Try again.", true);
+    const card = btn?.closest(".auth-card");
+    if (card) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+  } finally { if (btn) btn.disabled = false; }
 }
 async function watch() {
   const card = $("[data-publish]");
@@ -54,7 +62,16 @@ document.addEventListener("submit", (e) => {
   busy(btn, async () => { const d = await post(btn.dataset.to ?? f.dataset.form, body); $$("input[type=password]", f).forEach((i) => (i.value = "")); return d; });
 });
 document.addEventListener("click", (e) => {
+  const g = e.target.closest("a[data-go]");
+  if (g) { g.classList.add("busy"); $("span", g).textContent = "Opening…"; return; }
   const b = e.target.closest("button");
+  if (b && "reveal" in b.dataset) {
+    const i = $("input", b.parentElement), show = i.type === "password";
+    i.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", String(show));
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    return i.focus();
+  }
   if (!b) return;
   if (b.dataset.post) { if (!b.dataset.ask || confirm(b.dataset.ask)) busy(b, () => post(b.dataset.post)); return; }
   const set = b.closest("fieldset"), items = set && $(":scope > .items", set), row = b.closest("[data-row]");
@@ -76,3 +93,8 @@ if (waiting) { sessionStorage.removeItem("toast"); toast(waiting); }
 if ($("[data-publish=working]")) watch();
 const setup = $("[data-setup]");
 if (setup) post("/admin/api/setup", { token: location.hash.slice(1), check: true }).then((d) => { const n = $("[data-newname]"); if (d.name) { $("input", n).value = d.name; $("input", n).readOnly = true; } else $("input", n).required = true; }).catch((e) => { toast(e.message, true); setup.replaceWith(Object.assign(document.createElement("p"), { textContent: e.message })); });
+
+// Sign-in page: Caps Lock warning, and the shake animation can be played again.
+addEventListener("keyup", (e) => { const c = $("[data-caps]"); if (c && e.getModifierState && e.target.type === "password") c.hidden = !e.getModifierState("CapsLock"); });
+document.addEventListener("animationend", (e) => { if (e.animationName === "shake") e.target.classList.remove("shake"); });
+addEventListener("pageshow", (e) => { if (e.persisted) $$("a[data-go].busy").forEach((g) => { g.classList.remove("busy"); location.reload(); }); });
