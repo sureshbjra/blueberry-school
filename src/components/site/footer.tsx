@@ -64,7 +64,11 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 px-4 pb-24 pt-5 text-center text-sm md:pb-5 text-white/60">
-        © {new Date().getFullYear()} {site.name}. All rights reserved.
+        © {new Date().getFullYear()} {site.name}. All rights reserved.{" "}
+        <span aria-hidden="true">·</span>{" "}
+        <Link href="/privacy-policy/" className="inline-block py-1 underline-offset-4 hover:text-white hover:underline">
+          Privacy Policy
+        </Link>
         {/* The dashboard runs only on the school's own server, not on the GitHub Pages copy. */}
         {!process.env.NEXT_PUBLIC_BASE_PATH && (
           <>

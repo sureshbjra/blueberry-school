@@ -32,7 +32,7 @@ ${refresh ? html`<meta http-equiv="refresh" content="1;url=${refresh}">` : ""}<t
 export const authCard = ({ title, lead, body, sad, tick }) => html`<section class="auth-card${sad ? " sad" : ""}">
 ${tick ? raw('<span class="tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span>') : html`<a class="auth-logo" href="/" aria-label="Blueberry Kids School website"><img src="/images/logo/blueberry-kids-128.webp" alt="" width="84" height="80"></a>`}
 <h1>${title}</h1>${lead ? html`<p class="lead">${lead}</p>` : ""}<div class="auth-body">${body}</div>
-<p class="back"><a href="/">← Back to the website</a></p></section>`;
+<p class="back"><a href="/">← Back to the website</a> <span aria-hidden="true">·</span> <a href="/privacy-policy/">Privacy</a></p></section>`;
 
 const preview = (src) => (src.startsWith("/images/uploads/") ? src.replace("/images/uploads/", "/admin/photo/") : src).replace("-1600.webp", "-480.webp");
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";

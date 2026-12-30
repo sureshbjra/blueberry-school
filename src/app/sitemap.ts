@@ -12,6 +12,7 @@ const pages: { path: string; priority: number }[] = [
   { path: "/about/", priority: 0.7 },
   { path: "/facilities/", priority: 0.7 },
   { path: "/gallery/", priority: 0.6 },
+  { path: "/privacy-policy/", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
