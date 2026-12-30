@@ -14,7 +14,7 @@ export function page({ title, body, s, at, waiting }) {
 <title>${title} · Blueberry dashboard</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/admin/assets/app.css"><script src="/admin/assets/app.js" defer></script></head>
 <body${s ? html` data-csrf="${s.csrf}"` : ""}><header><a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="40" height="38"> Blueberry dashboard</a>
 ${s ? html`<div class="me"><a href="/admin/account">${s.name}</a> <button class="quiet small" data-post="/admin/api/logout">Sign out</button></div>` : ""}</header>
-<div class="${s ? "layout" : "single"}">${s ? html`<nav aria-label="Dashboard">${link("", "Home", waiting)}${Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title))}<hr>${link("database", "Database")}${s.owner ? link("people", "People") : ""}${link("activity", "Activity")}<a href="/" target="_blank" rel="noopener">View website ↗</a></nav>` : ""}
+<div class="${s ? "layout" : "single"}">${s ? html`<nav aria-label="Dashboard">${link("", "Home", waiting)}${Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title))}<hr>${link("database", "Database")}${s.owner ? html`${link("people", "People")}${link("signin", "Sign-in settings")}` : ""}${link("activity", "Activity")}<a href="/" target="_blank" rel="noopener">View website ↗</a></nav>` : ""}
 <main>${s ? html`<h1>${title}</h1>` : ""}${body}</main></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
 }
 

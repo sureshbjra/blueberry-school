@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, LogIn, Mail, MapPin, Phone } from "lucide-react";
 
 import { Logo } from "@/components/site/logo";
 import { programs } from "@/lib/content";
@@ -65,6 +65,17 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10 px-4 pb-24 pt-5 text-center text-sm md:pb-5 text-white/60">
         © {new Date().getFullYear()} {site.name}. All rights reserved.
+        {/* The dashboard runs only on the school's own server, not on the GitHub Pages copy. */}
+        {!process.env.NEXT_PUBLIC_BASE_PATH && (
+          <>
+            {" "}
+            <span aria-hidden="true">·</span>{" "}
+            <a href="/admin/login" rel="nofollow" className="inline-flex items-center gap-1 py-1 underline-offset-4 hover:text-white hover:underline">
+              <LogIn className="size-3.5" />
+              Staff login
+            </a>
+          </>
+        )}
       </div>
     </footer>
   );

@@ -56,8 +56,8 @@ async function query(sql, args) { try { return await getPool().query(sql, args);
 
 export async function status() {
   try {
-    const { rows: [r] } = await query("SELECT current_database() AS db, current_user AS usr, to_regclass('site_content') IS NOT NULL AND to_regclass('site_content_history') IS NOT NULL AS ready");
-    return { ok: true, url: shown(), db: r.db, user: r.usr, ready: r.ready };
+    const { rows: [r] } = await query("SELECT current_database() AS db, current_user AS usr, to_regclass('site_content') IS NOT NULL AND to_regclass('site_content_history') IS NOT NULL AS ready, to_regclass('app_settings') IS NOT NULL AS settings");
+    return { ok: true, url: shown(), db: r.db, user: r.usr, ready: r.ready, settings: r.settings };
   } catch (e) { return { ok: false, url: shown(), error: e.message }; }
 }
 
@@ -85,7 +85,9 @@ CREATE TABLE IF NOT EXISTS site_content (
 CREATE TABLE IF NOT EXISTS site_content_history (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, section text NOT NULL, value jsonb NOT NULL,
   saved_at timestamptz NOT NULL DEFAULT now(), saved_by text NOT NULL);
-CREATE INDEX IF NOT EXISTS site_content_history_section ON site_content_history (section, id DESC);`;
+CREATE INDEX IF NOT EXISTS site_content_history_section ON site_content_history (section, id DESC);
+CREATE TABLE IF NOT EXISTS app_settings (
+  key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), updated_by text NOT NULL);`;
 
 // The protected actions. server.mjs only runs them for the owner, or after the owner approves.
 export const actions = {
@@ -153,3 +155,21 @@ export async function save(section, value, by) {
 }
 export async function history(section) { return (await query("SELECT id, saved_at, saved_by FROM site_content_history WHERE section = $1 ORDER BY id DESC LIMIT 20", [section])).rows; }
 export async function version(section, id) { return (await query("SELECT value FROM site_content_history WHERE section = $1 AND id = $2", [section, id])).rows[0]?.value ?? null; }
+
+// Dashboard settings, such as the Google sign-in keys. A null value removes the setting.
+export async function settings(keys) {
+  return Object.fromEntries((await query("SELECT key, value, updated_at, updated_by FROM app_settings WHERE key = ANY($1)", [keys])).rows.map((r) => [r.key, r]));
+}
+export async function setSettings(values, by) {
+  let c;
+  try {
+    c = await getPool().connect();
+    await c.query("BEGIN");
+    for (const [k, v] of Object.entries(values)) {
+      if (v === null) await c.query("DELETE FROM app_settings WHERE key = $1", [k]);
+      else await c.query("INSERT INTO app_settings (key, value, updated_by) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET value = $2, updated_by = $3, updated_at = now()", [k, v, by]);
+    }
+    await c.query("COMMIT");
+  } catch (e) { await c?.query("ROLLBACK").catch(() => {}); throw explain(e); }
+  finally { c?.release(); }
+}

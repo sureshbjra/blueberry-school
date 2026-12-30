@@ -36,6 +36,8 @@ The live site has a dashboard at `/admin`. It is a small separate Node service; 
 - Roles: the **owner** can do everything. **Developers** can edit; publishing and every database action (URL and password, new database, tables, password change) wait for the owner's approval.
 - Logins, approval requests and the `.env` file with `DATABASE_URL` are in the service's private state folder on the server, never in this repository.
 - `node cli.mjs owner-link` (on the server) prints a one-time link to set or reset the owner's login.
+- **Sign in with Google**: the owner turns it on in **Sign-in settings** by entering a Google OAuth Client ID and secret (Google Cloud, *Web application* client, redirect URI `https://blueberryschool.in/admin/google/callback`). They are saved in the database's `app_settings` table; the secret is encrypted with `secret.key` in the private state folder and never shown again. Only Google accounts linked to a login can get in: people connect theirs from **My account**, or the owner adds a developer by Gmail address on **People**. On an existing database, press **Create tables** once more to add the settings table.
+- The public footer has a **Staff login** link to `/admin/login` on the school's own server build only (not on GitHub Pages).
 - What can be edited, and the limits, are defined in `admin/schema.mjs`. A new field needs a default in `site-content.json` too.
 
 The GitHub Pages copy always shows the content in this repository, not dashboard edits.
