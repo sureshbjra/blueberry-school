@@ -14,8 +14,8 @@ export function page({ title, body, s, at, waiting, refresh }) {
   return html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>${title} · Blueberry dashboard</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/admin/assets/app.css"><script src="/admin/assets/app.js" defer></script></head>
 <body data-csrf="${s.csrf}"><header><a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="40" height="38"> Blueberry dashboard</a>
-<div class="me"><a href="/admin/account">${s.name}</a> <button class="quiet small" data-post="/admin/api/logout">Sign out</button></div></header>
-<div class="layout"><nav aria-label="Dashboard">${link("", "Home", waiting)}${Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title))}<hr>${link("database", "Database")}${s.owner ? html`${link("people", "People")}${link("signin", "Sign-in settings")}` : ""}${link("activity", "Activity")}<a href="/" target="_blank" rel="noopener">View website ↗</a></nav>
+<div class="me"><a href="/admin/account">${s.name}</a> <span class="tag">${s.roleLabel}</span> <button class="quiet small" data-post="/admin/api/logout">Sign out</button></div></header>
+<div class="layout"><nav aria-label="Dashboard">${link("", "Home", waiting)}${s.can("people") ? link("people", "People") : ""}${s.can("vehicles") ? link("vehicles", "Vehicles") : ""}${s.can("website") ? html`<hr>${Object.entries(sections).map(([k, x]) => link(`edit/${k}`, x.title))}` : ""}${s.can("database") || s.can("signin") || s.can("activity") ? raw("<hr>") : ""}${s.can("database") ? link("database", "Database") : ""}${s.can("signin") ? link("signin", "Sign-in settings") : ""}${s.can("activity") ? link("activity", "Activity") : ""}<a href="/" target="_blank" rel="noopener">View website ↗</a></nav>
 <main><h1>${title}</h1>${body}</main></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
 }
 

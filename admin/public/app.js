@@ -56,7 +56,8 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target, btn = e.submitter ?? $("button", f);
   if (f.dataset.edit) return busy(btn, async () => { const d = await post(f.dataset.edit, object(f)); dirty(false); return d; });
-  if (f.dataset.ask && !confirm(f.dataset.ask)) return;
+  const ask = btn?.dataset.ask ?? f.dataset.ask;
+  if (ask && !confirm(ask)) return;
   const body = Object.fromEntries(new FormData(f));
   if ("setup" in f.dataset) body.token = location.hash.slice(1);
   busy(btn, async () => { const d = await post(btn.dataset.to ?? f.dataset.form, body); $$("input[type=password]", f).forEach((i) => (i.value = "")); return d; });

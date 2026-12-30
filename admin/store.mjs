@@ -46,7 +46,7 @@ export const NAME = /^[a-z0-9][a-z0-9._-]{2,30}$/;
 export const passwordProblem = (p) => (typeof p !== "string" || p.length < 10 ? "Use at least 10 characters." : p.length > 200 ? "That password is too long." : null);
 
 const linked = (u, p) => (u[p]?.sub ? u[p].email ?? "connected" : null);
-const view = (name, u) => ({ name, role: u.role, since: u.since, v: u.v, email: invited(u), google: linked(u, "google"), facebook: linked(u, "facebook"), password: Boolean(u.hash) });
+const view = (name, u) => ({ name, role: u.role, since: u.since, v: u.v, fullName: u.fullName ?? null, phone: u.phone ?? null, licenceUntil: u.licenceUntil ?? null, email: invited(u), google: linked(u, "google"), facebook: linked(u, "facebook"), password: Boolean(u.hash) });
 export const users = () => Object.entries(load().users).map(([name, u]) => view(name, u));
 export const user = (name) => { const s = load(); return Object.hasOwn(s.users, name) ? view(name, s.users[name]) : null; };
 export async function setPassword(name, password) {
@@ -61,11 +61,12 @@ export const removeUser = (name) => change((s) => {
 });
 
 // One-time links: to create an account, or to choose a new password for an existing one.
-export function invite({ role, name = null }) {
+// A new person's details (full name, phone) travel with their link and are saved when they accept it.
+export function invite({ role, name = null, details = null }) {
   const token = randomBytes(32).toString("base64url");
   change((s) => {
     if (name || role === "owner") s.invites = s.invites.filter((i) => (name ? i.name !== name : i.role !== "owner"));
-    s.invites.push({ hash: sha(token), role, name, exp: Date.now() + (role === "owner" ? 0.5 : 24) * HOUR });
+    s.invites.push({ hash: sha(token), role, name, details: name ? undefined : details ?? undefined, exp: Date.now() + (role === "owner" ? 0.5 : 24) * HOUR });
   });
   return token;
 }
@@ -84,7 +85,7 @@ export async function acceptInvite(token, name, password) {
     if (!i.name && Object.hasOwn(s.users, id)) return { error: "That username is taken." };
     if (i.role === "owner" && !i.name && Object.values(s.users).some((u) => u.role === "owner")) return { error: "The owner account already exists." };
     s.invites.splice(k, 1);
-    s.users[id] = { ...s.users[id], role: i.role, since: s.users[id]?.since ?? new Date().toISOString(), hash: h, v: randomBytes(6).toString("hex") }; // keeps a linked Google account
+    s.users[id] = { ...i.details, ...s.users[id], role: i.role, since: s.users[id]?.since ?? new Date().toISOString(), hash: h, v: randomBytes(6).toString("hex") }; // keeps a linked Google account
     return { name: id, role: i.role };
   });
 }
@@ -125,7 +126,7 @@ export const unlinkSocial = (p, name) => change((s) => {
   delete u[p];
   return { ok: true };
 });
-export const addEmailUser = (email, role = "developer") => change((s) => {
+export const addEmailUser = (email, role = "developer", details = {}) => change((s) => {
   email = norm(email);
   if (!EMAIL.test(email)) return { error: "Enter a full email address, like name@gmail.com" };
   const other = usesEmail(s, email);
@@ -133,8 +134,16 @@ export const addEmailUser = (email, role = "developer") => change((s) => {
   const base = email.split("@")[0].replace(/[^a-z0-9._-]/g, "").replace(/^[._-]+/, "").slice(0, 24).padEnd(3, "0");
   let name = base;
   for (let n = 2; Object.hasOwn(s.users, name); n++) name = `${base}${n}`;
-  s.users[name] = { role, since: new Date().toISOString(), hash: null, v: randomBytes(6).toString("hex"), email };
+  s.users[name] = { ...details, role, since: new Date().toISOString(), hash: null, v: randomBytes(6).toString("hex"), email };
   return { name };
+});
+// Changes someone's details or role. A new role signs them out, so their next page shows only their new part.
+export const updatePerson = (name, details, role) => change((s) => {
+  const u = s.users[name];
+  if (!u || u.role === "owner") return false;
+  for (const k of ["fullName", "phone", "licenceUntil"]) { if (details[k]) u[k] = details[k]; else delete u[k]; }
+  if (role && role !== u.role) { u.role = role; u.v = randomBytes(6).toString("hex"); }
+  return true;
 });
 
 // Developers ask; the owner decides.

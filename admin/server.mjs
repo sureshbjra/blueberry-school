@@ -4,9 +4,11 @@ import fs from "node:fs";
 import http from "node:http";
 import * as db from "./db.mjs";
 import * as site from "./publish.mjs";
+import * as roles from "./roles.mjs";
 import * as social from "./social.mjs";
 import { Invalid, sections, validate } from "./schema.mjs";
 import * as store from "./store.mjs";
+import { KINDS, due, vehicleInput } from "./vehicles.mjs";
 import { authCard, editForm, html, page, raw, when } from "./views.mjs";
 
 const ORIGIN = process.env.ADMIN_ORIGIN ?? "https://blueberryschool.in";
@@ -30,7 +32,7 @@ function byKey(key) {
   if (!s) return null;
   const u = store.user(s.name); // role is read fresh each time, so removing someone works at once
   if (!u || u.v !== s.v || s.exp < Date.now()) { sessions.delete(key); return null; }
-  return { ...s, key, role: u.role, owner: u.role === "owner" };
+  return { ...s, key, role: u.role, owner: u.role === "owner", can: (what) => roles.can(u.role, what), roleLabel: roles.label(u.role) };
 }
 setInterval(() => { for (const [k, s] of sessions) if (s.exp < Date.now()) sessions.delete(k); }, 600_000).unref();
 
@@ -47,11 +49,18 @@ async function login(req, name, password) {
   if (!u) { failed(ip, name); throw new Refuse(403, "That username or password isn't right."); }
   return u;
 }
-// Database, people and approval actions ask for the owner's password again.
-async function ownerOnly(req, s, body) {
-  if (!s.owner) throw new Refuse(403, "Only the owner can do this.");
+// Database, people and approval actions ask for the person's password again.
+async function confirmMe(req, s, body) {
+  if (!store.user(s.name)?.password) throw new Refuse(403, "Changing people needs your dashboard password, and you sign in only with Google or Facebook. Ask the owner for a password link first.");
   await login(req, s.name, String(body.confirm ?? "")).catch((e) => { throw e.status === 403 ? new Refuse(403, "Your password isn't right.") : e; });
 }
+async function ownerOnly(req, s, body) {
+  if (!s.owner) throw new Refuse(403, "Only the owner can do this.");
+  await confirmMe(req, s, body);
+}
+// Each role opens only its own part of the dashboard.
+function need(s, what) { if (!s.can(what)) throw new Refuse(403, "This part of the dashboard isn't open to your role."); }
+const someone = (u) => (u.fullName ? html`<b>${u.fullName}</b> <small>${u.name}</small>` : html`<b>${u.name}</b>`);
 
 async function readBody(req, max) {
   const parts = [];
@@ -109,7 +118,7 @@ async function socialBack(p, req, res, url) {
     failed(ip, "social");
     store.log(p, `Refused a ${label} sign-in from ${shown}`);
     throw new Refuse(403, who.email
-      ? `The ${label} account ${who.email} can't open this dashboard. Ask the owner to add that email address on the People page.`
+      ? `The ${label} account ${who.email} can't open this dashboard. Ask the owner or headmaster to add that email address on the People page.`
       : `This ${label} account doesn't share an email address, so it can only be used after it is connected from My account.`);
   }
   signIn(res, u);
@@ -138,15 +147,60 @@ function requestCards(s) {
       ${s.owner ? html`${confirmBox}<div class="row"><button>Approve and do it now</button><button type="button" class="quiet" data-post="/admin/api/requests/${r.id}/decline">Decline</button></div>` : ""}</form>`)}</section>`;
 }
 
+// What each role sees, shown on the People page.
+const SEES = {
+  owner: "everything, including sign-in settings and the database",
+  headmaster: "people (teachers, staff, drivers, parents), vehicles and activity",
+  developer: "website pages and the database; publishing and database changes wait for the owner",
+  teacher: "a welcome page for now; classes, attendance and homework come in the next steps",
+  staff: "a welcome page for now; their part comes in the next steps",
+  driver: "the vehicles given to them and their licence date",
+  parent: "a welcome page for now; their child's details come in the parents' app",
+};
+const NEXT = {
+  teacher: "Your classes, attendance and homework will appear here as each part is added.",
+  staff: "Your part of the school work will appear here as it is added.",
+  parent: "Your child's details will appear here as each part is added.",
+};
+const dueTag = (what, date) => (date ? html` <span class="tag ${due(date) === "past" ? "bad" : due(date) === "soon" ? "warn" : ""}">${what} ${due(date) === "past" ? "ended" : "until"} ${date}</span>` : "");
+function vehicleLine(v, drivers) {
+  const d = drivers.find((u) => u.name === v.driver);
+  return html`<b>${v.number}</b> <small>${KINDS[v.kind] ?? v.kind}${v.seats ? `, ${v.seats} seats` : ""}</small> <span class="tag">${v.driver ? `Driver: ${d?.fullName ?? v.driver}` : "No driver yet"}</span>${dueTag("Insurance", v.insuranceUntil)}${dueTag("FC", v.fcUntil)}${v.route ? html`<br><small>Route: ${v.route}</small>` : ""}${v.notes ? html`<br><small>${v.notes}</small>` : ""}`;
+}
+async function schoolCard(s, d) {
+  const all = store.users(), n = (r) => all.filter((u) => u.role === r).length;
+  const count = (r, one, many = `${one}s`) => `${n(r)} ${n(r) === 1 ? one : many}`;
+  const list = d.ok && d.vehicles ? await db.vehicles() : null;
+  const due30 = list ? list.filter((v) => due(v.insuranceUntil) || due(v.fcUntil)).length : 0;
+  const lic = all.filter((u) => u.role === "driver" && due(u.licenceUntil)).length;
+  return html`<section class="card"><h2>School</h2><ul class="tiles">
+    <li><a href="/admin/people"><b>${count("teacher", "teacher")}, ${count("staff", "staff", "staff")}</b><small>${count("headmaster", "headmaster")}, ${count("parent", "parent")}</small></a></li>
+    <li><a href="/admin/people"><b>${count("driver", "driver")}</b><small>${lic ? `${lic} licence${lic > 1 ? "s" : ""} ending soon or ended` : "Licences fine"}</small></a></li>
+    <li><a href="/admin/vehicles"><b>${list ? `${list.length} vehicle${list.length === 1 ? "" : "s"}` : "Vehicles"}</b><small>${list ? (due30 ? `${due30} with insurance or FC ending soon or ended` : "Insurance and FC fine") : "Needs Create tables on the Database page"}</small></a></li></ul></section>`;
+}
+async function roleHome(s) {
+  const me = store.user(s.name), hi = me.fullName ?? s.name;
+  if (s.can("people")) { const d = await db.status(); return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}.</p></section>${await schoolCard(s, d)}`]; }
+  if (s.can("myvehicles")) {
+    const d = await db.status(), list = d.ok && d.vehicles ? await db.vehicles(s.name) : [];
+    return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}.${me.licenceUntil ? html` Your driving licence:${dueTag("valid", me.licenceUntil)}` : ""}</p></section>
+      <section class="card"><h2>My vehicles</h2>${list.length ? html`<ul class="plain">${list.map((v) => html`<li>${vehicleLine(v, [me])}</li>`)}</ul>` : html`<p>No vehicle is given to you yet. The office adds it.</p>`}</section>`];
+  }
+  return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}. ${NEXT[s.role] ?? ""}</p>${s.role === "parent" ? html`<p>The Blueberry Kids School parents' app will show your child's attendance, homework and notices as they are added.</p>` : ""}</section>`];
+}
+
 const pages = {
   async ""(s) {
+    if (!s.can("website")) return roleHome(s);
     const d = await db.status();
     const saved = d.ready ? Object.fromEntries((await db.meta()).map((m) => [m.section, m])) : {};
     return ["Home", html`${requestCards(s)}
       ${d.ready ? statusCard() : html`<section class="card notice"><h2>Set up the database first</h2><p>${d.ok ? "The database is connected, but its tables haven't been created yet." : d.error}</p><p><a class="button" href="/admin/database">Open database setup</a></p></section>`}
+      ${s.can("people") ? await schoolCard(s, d) : ""}
       <section class="card"><h2>What would you like to change?</h2><ul class="tiles">${Object.entries(sections).map(([k, x]) => html`<li><a href="/admin/edit/${k}"><b>${x.title}</b><small>${saved[k] ? `Changed ${when(saved[k].updated_at)} by ${saved[k].updated_by}` : "Not changed yet"}</small></a></li>`)}</ul></section>`];
   },
   async edit(s, key) {
+    need(s, "website");
     if (!Object.hasOwn(sections, key)) throw new Refuse(404, "Page not found.");
     const d = await db.status();
     const now = site.merged(d.ready ? await db.readAll() : {})[key];
@@ -156,6 +210,7 @@ const pages = {
       ${old.length > 1 ? html`<section class="card"><h2>Earlier versions</h2><ul class="plain">${old.slice(1).map((h) => html`<li>${when(h.saved_at)} by ${h.saved_by} <button class="quiet small" data-post="/admin/api/restore/${key}/${h.id}" data-ask="Bring back this version? It replaces what is saved now.">Bring back</button></li>`)}</ul></section>` : ""}`];
   },
   async database(s) {
+    need(s, "database");
     const d = await db.status();
     const verb = (t) => (s.owner ? t : `Ask the owner to: ${t.toLowerCase()}`);
     const box = s.owner ? confirmBox : "";
@@ -169,10 +224,11 @@ const pages = {
         <label class="field">Database password<input type="password" name="password" autocomplete="new-password"><small>Leave empty to keep the current one.</small></label>${box}<button>${verb("Test and save")}</button></form></section>
       <section class="card"><h2>2. Create a database</h2><p>Makes a new, empty database for this site and starts using it. The old one is kept.</p><form data-form="/admin/api/db/create" data-ask="${s.owner ? "Create a new, empty database and switch to it?" : ""}">
         <label class="field">Name<input name="name" required pattern="blueberryschool(_[a-z0-9]{1,30})?" placeholder="blueberryschool_2" autocomplete="off"></label>${box}<button>${verb("Create database")}</button></form></section>
-      <section class="card"><h2>3. Create the tables</h2><p>${d.ready && d.settings ? "Done. Running it again is safe and changes nothing." : d.ready ? "Run it once more to add the table for the Google sign-in settings. Your saved content stays as it is." : "Needed once before you can save changes."}</p><form data-form="/admin/api/db/tables">${box}<button>${verb("Create tables")}</button></form></section>
+      <section class="card"><h2>3. Create the tables</h2><p>${d.ready && d.settings && d.vehicles ? "Done. Running it again is safe and changes nothing." : d.ready ? "Run it once more to add the new tables for sign-in settings and vehicles. Your saved content stays as it is." : "Needed once before you can save changes."}</p><form data-form="/admin/api/db/tables">${box}<button>${verb("Create tables")}</button></form></section>
       <section class="card"><h2>Change the database password</h2><p>Sets a new random password and saves it on the server. Nobody sees it.</p><form data-form="/admin/api/db/password">${box}<button>${verb("Change password")}</button></form></section>`];
   },
   async signin(s) {
+    need(s, "signin");
     if (!s.owner) throw new Refuse(403, "Only the owner can see this page.");
     const d = await db.status();
     const help = {
@@ -207,14 +263,44 @@ const pages = {
     return ["Sign-in settings", cards];
   },
   async people(s) {
-    if (!s.owner) throw new Refuse(403, "Only the owner can see this page.");
-    const on = await social.anyEnabled(), any = Object.values(on).some(Boolean);
-    const tags = (u) => html`${u.email ? html` <span class="tag">${u.email}</span>` : ""}${social.names.map((p) => (u[p] ? html` <span class="tag ${p}">${social.providers[p].label}: ${u[p]}</span>` : ""))}`;
-    return ["People", html`<section class="card"><h2>Who can sign in</h2><ul class="plain">${store.users().map((u) => html`<li><b>${u.name}</b> <span class="tag">${u.role}</span>${tags(u)}${u.role === "owner" ? "" : html`<form data-form="/admin/api/people/${u.name}/remove" class="inline"><input type="password" name="confirm" placeholder="Your password" aria-label="Your dashboard password" autocomplete="current-password" required><button class="quiet small">Remove</button><button class="quiet small" data-to="/admin/api/people/${u.name}/reset">New password link</button></form>`}</li>`)}</ul></section>
-      <section class="card"><h2>Add a developer</h2><p>Developers can edit content. Publishing and every database change wait for your approval.</p><form data-form="/admin/api/people">${confirmBox}<button>Create an invitation link</button></form><p class="link" data-link hidden></p></section>
-      <section class="card"><h2>Add a developer by email address</h2><p>They sign in with the Google or Facebook account that uses this email address, and need no password. ${any ? "" : html`<b>Google and Facebook sign-in are off.</b> Turn one on in <a href="/admin/signin">Sign-in settings</a> first.`}</p><form data-form="/admin/api/people"><label class="field">Email address<input type="email" name="email" required autocomplete="off" spellcheck="false"></label>${confirmBox}<button>Add</button></form></section>`];
+    need(s, "people");
+    const on = await social.anyEnabled(), any = Object.values(on).some(Boolean), mine = roles.manages(s.role);
+    const tags = (u) => html`${u.phone ? html` <span class="tag">${u.phone}</span>` : ""}${u.role === "driver" && u.licenceUntil ? html` <span class="tag ${due(u.licenceUntil) ?? ""}">Licence until ${u.licenceUntil}</span>` : ""}${u.email ? html` <span class="tag">${u.email}</span>` : ""}${social.names.map((p) => (u[p] ? html` <span class="tag ${p}">${social.providers[p].label}: ${u[p]}</span>` : ""))}`;
+    const roleSelect = (cur) => html`<label class="field">Role<select name="role">${mine.map((r) => html`<option value="${r}"${r === cur ? raw(" selected") : ""}>${roles.label(r)}</option>`)}</select></label>`;
+    const detailFields = (u = {}) => html`<label class="field">Full name<input name="fullName" value="${u.fullName ?? ""}" maxlength="80" required autocomplete="off"></label>
+      <label class="field">Phone <i>(optional)</i><input name="phone" value="${u.phone ?? ""}" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+91 98765 43210"></label>
+      ${!u.role || u.role === "driver" ? html`<label class="field">Driving licence valid until <i>(${u.role ? "optional" : "drivers only"})</i><input type="date" name="licenceUntil" value="${u.licenceUntil ?? ""}"></label>` : ""}`;
+    const person = (u) => html`<li>${someone(u)} ${tags(u)}${mine.includes(u.role) ? html`<details><summary>Change</summary>
+        <form data-form="/admin/api/people/${u.name}/edit">${detailFields(u)}${roleSelect(u.role)}${confirmBox}<button>Save</button></form>
+        <form data-form="/admin/api/people/${u.name}/remove" class="inline"><input type="password" name="confirm" placeholder="Your password" aria-label="Your dashboard password" autocomplete="current-password" required><button class="quiet small danger" data-ask="Remove ${u.fullName ?? u.name}? They can't sign in any more.">Remove</button><button class="quiet small" data-to="/admin/api/people/${u.name}/reset">New password link</button></form></details>` : ""}</li>`;
+    const all = store.users();
+    const groups = roles.ORDER.map((r) => [r, all.filter((u) => u.role === r)]).filter(([, list]) => list.length);
+    return ["People", html`<section class="card"><h2>Who can sign in</h2>${groups.map(([r, list]) => html`<h3>${roles.label(r)} <span class="badge">${list.length}</span></h3><ul class="plain people">${list.map(person)}</ul>`)}</section>
+      <section class="card"><h2>Add a person</h2><p>Give an email address and they sign in with the Google or Facebook account that uses it, with no password${any ? "" : html` (<b>Google and Facebook sign-in are off.</b> ${s.owner ? html`Turn one on in <a href="/admin/signin">Sign-in settings</a> first.` : "Ask the owner to turn one on."})`}. Leave it empty to get a one-time link where they choose their own username and password.</p>
+        <form data-form="/admin/api/people">${roleSelect("teacher")}${detailFields()}<label class="field">Email address <i>(optional)</i><input type="email" name="email" autocomplete="off" spellcheck="false"></label>${confirmBox}<button>Add</button></form><p class="link" data-link hidden></p></section>
+      <section class="card"><h2>What each role sees</h2><ul class="plain">${roles.ORDER.map((r) => html`<li><b>${roles.label(r)}</b>: ${SEES[r]}</li>`)}</ul></section>`];
   },
-  async activity() {
+  async vehicles(s) {
+    need(s, "vehicles");
+    const d = await db.status();
+    if (!(d.ok && d.vehicles)) return ["Vehicles", html`<section class="card notice"><h2>The database isn't ready</h2><p>${!d.ok ? d.error : s.can("database") ? "Open Database and press Create tables once more. It adds the vehicles table and changes nothing else." : "Ask the owner to press Create tables on the Database page once more. It adds the vehicles table."}</p>${s.can("database") ? html`<p><a class="button" href="/admin/database">Open database setup</a></p>` : ""}</section>`];
+    const list = await db.vehicles(), drivers = store.users().filter((u) => u.role === "driver");
+    const fields = (v = {}) => html`<div class="grid2"><label class="field">Registration number<input name="number" value="${v.number ?? ""}" required maxlength="15" autocapitalize="characters" placeholder="TN 74 AB 1234" autocomplete="off"></label>
+      <label class="field">Kind<select name="kind">${Object.entries(KINDS).map(([k, l]) => html`<option value="${k}"${k === (v.kind ?? "van") ? raw(" selected") : ""}>${l}</option>`)}</select></label>
+      <label class="field">Seats <i>(optional)</i><input type="number" name="seats" min="1" max="80" value="${v.seats ?? ""}"></label>
+      <label class="field">Driver<select name="driver"><option value="">No driver yet</option>${drivers.map((u) => html`<option value="${u.name}"${u.name === v.driver ? raw(" selected") : ""}>${u.fullName ?? u.name}</option>`)}</select></label>
+      <label class="field">Insurance valid until <i>(optional)</i><input type="date" name="insuranceUntil" value="${v.insuranceUntil ?? ""}"></label>
+      <label class="field">FC valid until <i>(optional)</i><input type="date" name="fcUntil" value="${v.fcUntil ?? ""}"></label></div>
+      <label class="field">Route <i>(optional)</i><input name="route" value="${v.route ?? ""}" maxlength="120" placeholder="Ammandivilai, Vellamadi, ..."></label>
+      <label class="field">Notes <i>(optional)</i><textarea name="notes" maxlength="300" rows="2">${v.notes ?? ""}</textarea></label>`;
+    return ["Vehicles", html`${drivers.length ? "" : html`<p class="card notice">No drivers yet. Add them on the <a href="/admin/people">People page</a> with the role Driver, then choose them here.</p>`}
+      <section class="card"><h2>School vehicles <span class="badge">${list.length}</span></h2>${list.length ? html`<ul class="plain">${list.map((v) => html`<li>${vehicleLine(v, drivers)}<details><summary>Change</summary>
+          <form data-form="/admin/api/vehicles/${v.id}/save">${fields(v)}<button>Save</button></form>
+          <button class="quiet small danger" data-post="/admin/api/vehicles/${v.id}/remove" data-ask="Remove ${v.number} from the list?">Remove vehicle</button></details></li>`)}</ul>` : html`<p>No vehicles yet.</p>`}</section>
+      <section class="card"><h2>Add a vehicle</h2><form data-form="/admin/api/vehicles">${fields()}<button>Add vehicle</button></form></section>`];
+  },
+  async activity(s) {
+    need(s, "activity");
     return ["Activity", html`<section class="card"><ul class="plain">${store.activity().map((a) => html`<li><small>${when(a.at)}</small><br><b>${a.who}</b> ${a.what}</li>`)}</ul></section>`];
   },
   async account(s) {
@@ -234,6 +320,7 @@ const pages = {
 // ---- actions
 const api = {
   async save(req, s, body, key) {
+    need(s, "website");
     if (!Object.hasOwn(sections, key)) throw new Refuse(404, "Not found.");
     const value = await validate(key, body, site.defaults, { photoSize: site.photoSize });
     await db.save(key, value, s.name);
@@ -241,6 +328,7 @@ const api = {
     return { message: "Saved. Publish when you're ready to show it on the website." };
   },
   async restore(req, s, body, key, id) {
+    need(s, "website");
     if (!Object.hasOwn(sections, key) || !/^\d{1,15}$/.test(id ?? "")) throw new Refuse(404, "Not found.");
     const v = await db.version(key, id);
     if (!v) throw new Refuse(404, "That version is gone.");
@@ -249,10 +337,12 @@ const api = {
     return { reload: true };
   },
   async publish(req, s) {
+    need(s, "website");
     if (!s.owner) { store.addRequest(s.name, "publish", {}); store.log(s.name, "Asked to publish the website"); return { message: "Sent to the owner for approval." }; }
     return startPublish(s.name);
   },
   async db(req, s, body, key) {
+    need(s, "database");
     if (!Object.hasOwn(db.actions, key)) throw new Refuse(404, "Not found.");
     if (s.owner) await ownerOnly(req, s, body); // before anything else happens
     const params = db.actions[key].prepare(body);
@@ -292,19 +382,63 @@ const api = {
     return { message: `${social.providers[p].label} account disconnected.`, reload: true };
   },
   async people(req, s, body, name, verb) {
-    await ownerOnly(req, s, body);
-    if (name === undefined && body.email !== undefined) {
-      const r = store.addEmailUser(body.email);
-      if (r.error) throw new Refuse(400, r.error);
-      store.log(s.name, `Added ${r.name} (${String(body.email).trim().toLowerCase()}) to sign in with Google or Facebook`);
-      return { message: `Added as ${r.name}. They can now sign in with Google or Facebook.`, reload: true };
+    need(s, "people");
+    const mine = roles.manages(s.role);
+    await confirmMe(req, s, body);
+    if (name === undefined) {
+      const role = String(body.role ?? "");
+      if (!mine.includes(role)) throw new Refuse(400, "Choose a role from the list.");
+      const details = roles.profile(body, role);
+      if (details.error) throw new Refuse(400, details.error);
+      const email = String(body.email ?? "").trim();
+      if (email) {
+        const r = store.addEmailUser(email, role, details);
+        if (r.error) throw new Refuse(400, r.error);
+        store.log(s.name, `Added ${details.fullName} (${roles.label(role)}) to sign in with Google or Facebook`);
+        return { message: `Added ${details.fullName} as ${roles.label(role)}. They can now sign in with Google or Facebook.`, reload: true };
+      }
+      store.log(s.name, `Created an invitation for ${details.fullName} (${roles.label(role)})`);
+      return { link: `${ORIGIN}/admin/setup#${store.invite({ role, details })}`, message: `Send this link to ${details.fullName}. It works once, for 24 hours.` };
     }
-    if (name === undefined) { store.log(s.name, "Created a developer invitation"); return { link: `${ORIGIN}/admin/setup#${store.invite({ role: "developer" })}`, message: "Send this link to the developer. It works once, for 24 hours." }; }
     const u = store.user(name);
-    if (!u || u.role === "owner") throw new Refuse(404, "Not found.");
-    if (verb === "remove") { store.removeUser(name); store.log(s.name, `Removed ${name}`); return { reload: true }; }
-    if (verb === "reset") { store.log(s.name, `Created a new password link for ${name}`); return { link: `${ORIGIN}/admin/setup#${store.invite({ role: u.role, name })}`, message: `Send this link to ${name}. It works once, for 24 hours.` }; }
+    if (!u || !mine.includes(u.role)) throw new Refuse(404, "Not found.");
+    const who = u.fullName ?? name;
+    if (verb === "edit") {
+      const role = String(body.role ?? u.role);
+      if (!mine.includes(role)) throw new Refuse(400, "Choose a role from the list.");
+      const details = roles.profile(body, role);
+      if (details.error) throw new Refuse(400, details.error);
+      store.updatePerson(name, details, role);
+      if (u.role === "driver" && role !== "driver") await db.unassignDriver(name).catch(() => {});
+      store.log(s.name, role === u.role ? `Changed ${details.fullName}'s details` : `Changed ${details.fullName} from ${roles.label(u.role)} to ${roles.label(role)}`);
+      return { message: role === u.role ? "Saved." : `Saved. ${details.fullName} is now ${roles.label(role)} and was signed out.`, reload: true };
+    }
+    if (verb === "remove") {
+      store.removeUser(name);
+      if (u.role === "driver") await db.unassignDriver(name).catch(() => {});
+      store.log(s.name, `Removed ${who}`);
+      return { reload: true };
+    }
+    if (verb === "reset") { store.log(s.name, `Created a new password link for ${who}`); return { link: `${ORIGIN}/admin/setup#${store.invite({ role: u.role, name })}`, message: `Send this link to ${who}. It works once, for 24 hours.` }; }
     throw new Refuse(404, "Not found.");
+  },
+  async vehicles(req, s, body, id, verb) {
+    need(s, "vehicles");
+    const drivers = store.users().filter((u) => u.role === "driver").map((u) => u.name);
+    if (id !== undefined && !/^\d{1,15}$/.test(id)) throw new Refuse(404, "Not found.");
+    if (verb === "remove") {
+      const number = await db.removeVehicle(id);
+      if (!number) throw new Refuse(404, "That vehicle is already gone.");
+      store.log(s.name, `Removed vehicle ${number}`);
+      return { reload: true };
+    }
+    if (verb !== undefined && verb !== "save") throw new Refuse(404, "Not found.");
+    const v = vehicleInput(body, drivers);
+    if (v.error) throw new Refuse(400, v.error);
+    if (id === undefined) { await db.addVehicle(v, s.name); store.log(s.name, `Added vehicle ${v.number}`); return { message: `${v.number} added.`, reload: true }; }
+    if (!(await db.updateVehicle(id, v, s.name))) throw new Refuse(404, "That vehicle is already gone.");
+    store.log(s.name, `Changed vehicle ${v.number}`);
+    return { message: "Saved.", reload: true };
   },
   async account(req, s, body, a, b, res) {
     await login(req, s.name, String(body.confirm ?? ""));
@@ -344,7 +478,7 @@ async function handle(req, res) {
       if (s) return go(res, "/admin");
       const on = await social.anyEnabled(), list = social.names.filter((p) => on[p]);
       return send(res, page({ title: "Sign in", body: authCard({
-        title: "Welcome back", lead: "Sign in to update the Blueberry Kids School website.",
+        title: "Welcome back", lead: "Sign in to the Blueberry Kids School dashboard.",
         body: html`${list.length ? html`<div class="socials">${list.map((p) => providerButton(p, "login"))}</div><p class="or"><span>or use your username</span></p>` : ""}
           <form class="login" data-form="/admin/api/login">
             <label class="float"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg><input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder=" " required><span>Username</span></label>
@@ -358,11 +492,13 @@ async function handle(req, res) {
       body: html`<form data-form="/admin/api/setup" data-setup><label class="field" data-newname>Choose a username<input name="name" autocomplete="username" autocapitalize="none" pattern="[a-z0-9][a-z0-9._\\-]{2,30}"><small>Small letters and numbers, at least 3.</small></label><label class="field">Choose a password<input type="password" name="password" minlength="10" autocomplete="new-password" required><small>At least 10 characters.</small></label><button class="go"><span>Save and sign in</span></button></form>` }) }));
     if (!s) return go(res, "/admin/login");
     if (a === "photo") {
+      need(s, "website");
       const f = site.uploadFile(b ?? "");
       if (!f || !fs.existsSync(f)) throw new Refuse(404, "Not found.");
       res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "private, max-age=86400" });
       return fs.createReadStream(f).pipe(res);
     }
+    if (a === "api" && b === "job") need(s, "website");
     if (a === "api" && b === "job") return json(res, 200, { state: site.job.state, message: site.job.message });
     if (!Object.hasOwn(pages, a)) throw new Refuse(404, "Page not found.");
     const [title, body] = await pages[a](s, b);
@@ -399,6 +535,7 @@ async function handle(req, res) {
   const t = Buffer.from(String(req.headers["x-csrf"] ?? "")), want = Buffer.from(s.csrf);
   if (t.length !== want.length || !timingSafeEqual(t, want)) throw new Refuse(403, "Please reload the page and try again.");
   if (b === "photo") {
+    need(s, "website");
     const id = randomBytes(12).toString("hex");
     try { await site.addPhoto(await readBody(req, 20 * 1024 * 1024), id); }
     catch (e) { throw e instanceof Refuse ? e : new Refuse(400, "That file isn't a photo we can use. Choose a JPG, PNG or WebP."); }

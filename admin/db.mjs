@@ -56,8 +56,8 @@ async function query(sql, args) { try { return await getPool().query(sql, args);
 
 export async function status() {
   try {
-    const { rows: [r] } = await query("SELECT current_database() AS db, current_user AS usr, to_regclass('site_content') IS NOT NULL AND to_regclass('site_content_history') IS NOT NULL AS ready, to_regclass('app_settings') IS NOT NULL AS settings");
-    return { ok: true, url: shown(), db: r.db, user: r.usr, ready: r.ready, settings: r.settings };
+    const { rows: [r] } = await query("SELECT current_database() AS db, current_user AS usr, to_regclass('site_content') IS NOT NULL AND to_regclass('site_content_history') IS NOT NULL AS ready, to_regclass('app_settings') IS NOT NULL AS settings, to_regclass('vehicles') IS NOT NULL AS vehicles");
+    return { ok: true, url: shown(), db: r.db, user: r.usr, ready: r.ready, settings: r.settings, vehicles: r.vehicles };
   } catch (e) { return { ok: false, url: shown(), error: e.message }; }
 }
 
@@ -87,7 +87,12 @@ CREATE TABLE IF NOT EXISTS site_content_history (
   saved_at timestamptz NOT NULL DEFAULT now(), saved_by text NOT NULL);
 CREATE INDEX IF NOT EXISTS site_content_history_section ON site_content_history (section, id DESC);
 CREATE TABLE IF NOT EXISTS app_settings (
-  key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), updated_by text NOT NULL);`;
+  key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), updated_by text NOT NULL);
+CREATE TABLE IF NOT EXISTS vehicles (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, number text NOT NULL UNIQUE, kind text NOT NULL, seats integer,
+  driver text, route text, insurance_until date, fc_until date, notes text,
+  updated_at timestamptz NOT NULL DEFAULT now(), updated_by text NOT NULL);
+CREATE INDEX IF NOT EXISTS vehicles_driver ON vehicles (driver);`;
 
 // The protected actions. server.mjs only runs them for the owner, or after the owner approves.
 export const actions = {
@@ -173,3 +178,21 @@ export async function setSettings(values, by) {
   } catch (e) { await c?.query("ROLLBACK").catch(() => {}); throw explain(e); }
   finally { c?.release(); }
 }
+
+// School vehicles. Dates come back as YYYY-MM-DD text.
+const VEHICLE = "id::text AS id, number, kind, seats, driver, route, notes, to_char(insurance_until, 'YYYY-MM-DD') AS \"insuranceUntil\", to_char(fc_until, 'YYYY-MM-DD') AS \"fcUntil\", updated_at, updated_by";
+const vals = (v) => [v.number, v.kind, v.seats, v.driver, v.route, v.insuranceUntil, v.fcUntil, v.notes];
+const taken = (e) => { if (e.code === "23505") return new DbError("A vehicle with that registration number is already listed."); return e; };
+export async function vehicles(driver) {
+  return (await query(`SELECT ${VEHICLE} FROM vehicles ${driver ? "WHERE driver = $1" : ""} ORDER BY number`, driver ? [driver] : [])).rows;
+}
+export async function addVehicle(v, by) {
+  try { await getPool().query("INSERT INTO vehicles (number, kind, seats, driver, route, insurance_until, fc_until, notes, updated_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)", [...vals(v), by]); }
+  catch (e) { throw explain(taken(e)); }
+}
+export async function updateVehicle(id, v, by) {
+  try { return (await getPool().query("UPDATE vehicles SET number = $1, kind = $2, seats = $3, driver = $4, route = $5, insurance_until = $6, fc_until = $7, notes = $8, updated_by = $9, updated_at = now() WHERE id = $10", [...vals(v), by, id])).rowCount > 0; }
+  catch (e) { throw explain(taken(e)); }
+}
+export async function removeVehicle(id) { return (await query("DELETE FROM vehicles WHERE id = $1 RETURNING number", [id])).rows[0]?.number ?? null; }
+export async function unassignDriver(name) { await query("UPDATE vehicles SET driver = NULL WHERE driver = $1", [name]); }

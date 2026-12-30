@@ -235,3 +235,17 @@ body.auth { --ink2: #2a2250; --chalk: #f4f0e3; min-height: 100vh; min-height: 10
   .d, .tick circle, .tick path { stroke-dashoffset: 0; }
   .c16 { opacity: .4; }
 }
+
+/* Role dashboard: date tags, people groups, vehicle form */
+.tag.warn { background: #fff1c7; color: #6b4b00; }
+.tag.bad { background: #ffe0e6; color: #9b1c38; }
+.me .tag { margin-right: 6px; }
+ul.people > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+ul.people > li:last-child { border-bottom: 0; }
+ul.people details, ul.plain details { margin-top: 8px; }
+ul.people details form + form { margin-top: 10px; }
+form.inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+form.inline input { flex: 1 1 180px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 14px; }
+h3 .badge { vertical-align: middle; }
+@media (max-width: 600px) { .me .tag { display: none; } }
