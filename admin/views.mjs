@@ -63,7 +63,7 @@ export function page({ title, body, s, at, waiting, refresh, hi }) {
 <a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="36" height="34"><span>Blueberry <b>dashboard</b></span></a>
 <div class="me"><a href="/admin/account" class="who"><span class="avatar" aria-hidden="true">${(s.name[0] ?? "?").toUpperCase()}</span><span class="who-t"><b>${s.name}</b><small>${s.roleLabel}</small></span></a><button class="quiet small out-btn" data-post="/admin/api/logout">Sign out</button></div></header>
 <div class="layout"><nav id="side" class="side" aria-label="Dashboard"><div class="side-top"><b>Menu</b><button type="button" class="close" data-menu aria-label="Close menu">×</button></div>${menu}</nav><div class="scrim" data-menu hidden></div>
-<main class="enter" id="main">${head}${body}</main></div><div class="bar" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
+<main class="enter" id="main">${head}${body}</main></div><div class="bar" aria-hidden="true"></div><div class="loader" aria-hidden="true"><div class="loader-card"><span class="berries"><i></i><i></i><i></i></span><b>Loading…</b></div></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
 }
 
 // Sign-in, first-time setup and error pages: a chalkboard drawn in SVG, so this page looks unlike the photo-led website.

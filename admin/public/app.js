@@ -9,7 +9,10 @@ async function post(url, body, isFile) {
   if (!r.ok) throw new Error(d.error);
   return d;
 }
+// Loader: shown while the next page opens or the page reloads after a save.
+const loading = (on) => { document.body.classList.toggle("leaving", on); $("main")?.setAttribute("aria-busy", String(on)); };
 function done(d, btn) {
+  if (d.go || d.reload) loading(true);
   if (d.go) {
     if (btn && btn.classList.contains("go")) { btn.classList.add("ok"); return setTimeout(() => location.assign(d.go), 550); }
     return location.assign(d.go);
@@ -20,13 +23,13 @@ function done(d, btn) {
   if (d.message) toast(d.message);
 }
 async function busy(btn, fn) {
-  if (btn) btn.disabled = true;
+  if (btn) { btn.disabled = true; btn.classList.add("spin"); }
   try { done(await fn(), btn); }
   catch (e) {
     toast(e.message || "No connection. Try again.", true);
     const card = btn?.closest(".auth-card");
     if (card) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
-  } finally { if (btn) btn.disabled = false; }
+  } finally { if (btn) { btn.disabled = false; btn.classList.remove("spin"); } }
 }
 async function watch() {
   const card = $("[data-publish]");
@@ -127,6 +130,6 @@ document.addEventListener("click", (e) => {
   if (a.target || "go" in a.dataset || changed) return;
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin || !u.pathname.startsWith("/admin") || (u.pathname === location.pathname && u.hash)) return;
-  document.body.classList.add("leaving");
+  loading(true);
 });
-addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+addEventListener("pageshow", () => loading(false));

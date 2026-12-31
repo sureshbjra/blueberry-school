@@ -539,3 +539,35 @@ body.dash { background: radial-gradient(900px 500px at 100% -10%, #ece2ff 0, tra
 .dash .state.bad::before { animation: none; }
 .dash .top .out-btn.quiet { color: #f4f0e3; background: transparent; border: 1.5px solid rgba(244, 240, 227, .5); }
 .dash .top .out-btn.quiet:hover { color: var(--board); background: #f4f0e3; }
+
+/* Loader: blueberries bounce in a small card while the next page opens or a save reloads the page.
+   It waits a moment before showing, so quick pages don't flash it. Buttons show a spinner while they work. */
+.dash .loader { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; pointer-events: none; opacity: 0; visibility: hidden; }
+.dash.leaving .loader { pointer-events: auto; cursor: wait; animation: loader-in .25s var(--ease) .35s forwards; }
+@keyframes loader-in { from { opacity: 0; visibility: visible; } to { opacity: 1; visibility: visible; } }
+.dash .loader::before { content: ""; position: absolute; inset: 0; background: rgba(250, 247, 255, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.dash .loader-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 30px 18px; background: #fff; border: 1px solid #ebe4f6; border-radius: 22px; box-shadow: 0 1px 2px rgba(60, 30, 110, .06), 0 18px 40px -12px rgba(60, 30, 110, .28); transform: translateY(8px) scale(.96); }
+.dash.leaving .loader-card { animation: loader-card .35s var(--ease) .35s forwards; }
+@keyframes loader-card { to { transform: none; } }
+.dash .loader-card b { font-size: .95rem; color: #4b3a6b; letter-spacing: .02em; }
+.dash .berries { display: flex; gap: 10px; height: 44px; align-items: flex-end; }
+.dash .berries i { position: relative; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9d8cff, #5b3fd1 60%, #3b2a8f); box-shadow: 0 3px 6px -2px rgba(59, 42, 143, .5); animation: berry .9s ease-in-out infinite; }
+.dash .berries i::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 4px; margin-left: -3px; border-radius: 50% 50% 0 0; background: #2e7d4f; }
+.dash .berries i:nth-child(2) { animation-delay: .15s; background: radial-gradient(circle at 35% 30%, #ff9fd0, #e0559c 60%, #a8306b); }
+.dash .berries i:nth-child(3) { animation-delay: .3s; }
+@keyframes berry { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-20px) scale(.95, 1.05); } 55% { transform: translateY(0) scale(1.12, .88); } 70% { transform: translateY(-3px); } }
+
+.dash button.spin { position: relative; color: transparent !important; }
+.dash button.spin > * { visibility: hidden; }
+.dash button.spin::after, .dash .top button.spin::after { display: block; content: ""; position: absolute; top: 50%; left: 50%; bottom: auto; right: auto; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: none; transform: none; transition: none; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: spin .7s linear infinite; }
+.dash button.quiet.spin::after { border-color: rgba(91, 63, 209, .25); border-top-color: #5b3fd1; }
+.dash .top button.quiet.spin::after { border-color: rgba(244, 240, 227, .35); border-top-color: #f4f0e3; }
+.dash .loading { position: relative; }
+.dash .loading::after { content: ""; position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid rgba(91, 63, 209, .25); border-top-color: #5b3fd1; animation: spin .7s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash.leaving .loader { animation: none; opacity: 1; visibility: visible; }
+  .dash.leaving .loader-card { animation: none; transform: none; }
+  .dash .berries i { animation: none; }
+  .dash button.spin::after, .dash .loading::after { animation-duration: 2s; }
+}
