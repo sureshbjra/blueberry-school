@@ -9,7 +9,7 @@ import * as social from "./social.mjs";
 import { Invalid, sections, validate } from "./schema.mjs";
 import * as store from "./store.mjs";
 import { KINDS, due, vehicleInput } from "./vehicles.mjs";
-import { authCard, editForm, html, page, raw, when } from "./views.mjs";
+import { authCard, editForm, html, icon, page, raw, when } from "./views.mjs";
 
 const ORIGIN = process.env.ADMIN_ORIGIN ?? "https://blueberryschool.in";
 const PORT = Number(process.env.PORT ?? 3102);
@@ -61,6 +61,7 @@ async function ownerOnly(req, s, body) {
 // Each role opens only its own part of the dashboard.
 function need(s, what) { if (!s.can(what)) throw new Refuse(403, "This part of the dashboard isn't open to your role."); }
 const someone = (u) => (u.fullName ? html`<b>${u.fullName}</b> <small>${u.name}</small>` : html`<b>${u.name}</b>`);
+const initial = (u) => ((u.fullName ?? u.name)[0] ?? "?").toUpperCase();
 
 async function readBody(req, max) {
   const parts = [];
@@ -165,7 +166,8 @@ const NEXT = {
 const dueTag = (what, date) => (date ? html` <span class="tag ${due(date) === "past" ? "bad" : due(date) === "soon" ? "warn" : ""}">${what} ${due(date) === "past" ? "ended" : "until"} ${date}</span>` : "");
 function vehicleLine(v, drivers) {
   const d = drivers.find((u) => u.name === v.driver);
-  return html`<b>${v.number}</b> <small>${KINDS[v.kind] ?? v.kind}${v.seats ? `, ${v.seats} seats` : ""}</small> <span class="tag">${v.driver ? `Driver: ${d?.fullName ?? v.driver}` : "No driver yet"}</span>${dueTag("Insurance", v.insuranceUntil)}${dueTag("FC", v.fcUntil)}${v.route ? html`<br><small>Route: ${v.route}</small>` : ""}${v.notes ? html`<br><small>${v.notes}</small>` : ""}`;
+  return html`<div class="row-main"><span class="ic c-${v.kind === "bus" ? "pink" : "purple"}">${icon("vehicles")}</span><div class="row-t"><p><b class="plate">${v.number}</b> <small>${KINDS[v.kind] ?? v.kind}${v.seats ? `, ${v.seats} seats` : ""}</small></p>
+    <p class="chips"><span class="tag">${v.driver ? `Driver: ${d?.fullName ?? v.driver}` : "No driver yet"}</span>${dueTag("Insurance", v.insuranceUntil)}${dueTag("FC", v.fcUntil)}</p>${v.route ? html`<p class="meta">Route: ${v.route}</p>` : ""}${v.notes ? html`<p class="meta">${v.notes}</p>` : ""}</div></div>`;
 }
 async function schoolCard(s, d) {
   const all = store.users(), n = (r) => all.filter((u) => u.role === r).length;
@@ -173,20 +175,22 @@ async function schoolCard(s, d) {
   const list = d.ok && d.vehicles ? await db.vehicles() : null;
   const due30 = list ? list.filter((v) => due(v.insuranceUntil) || due(v.fcUntil)).length : 0;
   const lic = all.filter((u) => u.role === "driver" && due(u.licenceUntil)).length;
-  return html`<section class="card"><h2>School</h2><ul class="tiles">
-    <li><a href="/admin/people"><b>${count("teacher", "teacher")}, ${count("staff", "staff", "staff")}</b><small>${count("headmaster", "headmaster")}, ${count("parent", "parent")}</small></a></li>
-    <li><a href="/admin/people"><b>${count("driver", "driver")}</b><small>${lic ? `${lic} licence${lic > 1 ? "s" : ""} ending soon or ended` : "Licences fine"}</small></a></li>
-    <li><a href="/admin/vehicles"><b>${list ? `${list.length} vehicle${list.length === 1 ? "" : "s"}` : "Vehicles"}</b><small>${list ? (due30 ? `${due30} with insurance or FC ending soon or ended` : "Insurance and FC fine") : "Needs Create tables on the Database page"}</small></a></li></ul></section>`;
+  const stat = (to, ic, c, num, label, sub, warn) => html`<li><a class="stat c-${c}" href="/admin/${to}"><span class="ic">${icon(ic)}</span><span class="num" data-count="${num}">${num}</span><b>${label}</b><small class="${warn ? "warn" : ""}">${warn ? icon("alert") : ""}${sub}</small></a></li>`;
+  return html`<section class="card"><h2>School</h2><ul class="stats">
+    ${stat("people", "teach", "purple", n("teacher") + n("staff"), "Teachers and staff", `${count("teacher", "teacher")}, ${count("staff", "staff", "staff")}, ${count("headmaster", "headmaster")}`)}
+    ${stat("people", "wheel", "green", n("driver"), n("driver") === 1 ? "Driver" : "Drivers", lic ? `${lic} licence${lic > 1 ? "s" : ""} ending soon or ended` : "Licences fine", lic)}
+    ${list ? stat("vehicles", "vehicles", "pink", list.length, list.length === 1 ? "Vehicle" : "Vehicles", due30 ? `${due30} with insurance or FC ending soon or ended` : "Insurance and FC fine", due30) : html`<li><a class="stat c-pink" href="/admin/vehicles"><span class="ic">${icon("vehicles")}</span><b>Vehicles</b><small class="warn">${icon("alert")}Needs Create tables on the Database page</small></a></li>`}
+    ${stat("people", "family", "sun", n("parent"), n("parent") === 1 ? "Parent" : "Parents", "Can sign in now")}</ul></section>`;
 }
 async function roleHome(s) {
-  const me = store.user(s.name), hi = me.fullName ?? s.name;
-  if (s.can("people")) { const d = await db.status(); return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}.</p></section>${await schoolCard(s, d)}`]; }
+  const me = store.user(s.name);
+  if (s.can("people")) { const d = await db.status(); return ["Home", await schoolCard(s, d)]; }
   if (s.can("myvehicles")) {
     const d = await db.status(), list = d.ok && d.vehicles ? await db.vehicles(s.name) : [];
-    return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}.${me.licenceUntil ? html` Your driving licence:${dueTag("valid", me.licenceUntil)}` : ""}</p></section>
-      <section class="card"><h2>My vehicles</h2>${list.length ? html`<ul class="plain">${list.map((v) => html`<li>${vehicleLine(v, [me])}</li>`)}</ul>` : html`<p>No vehicle is given to you yet. The office adds it.</p>`}</section>`];
+    return ["Home", html`${me.licenceUntil ? html`<section class="card"><h2>My driving licence</h2><p class="chips">${dueTag("Valid", me.licenceUntil)}</p></section>` : ""}
+      <section class="card"><h2>My vehicles</h2>${list.length ? html`<ul class="rows">${list.map((v) => html`<li>${vehicleLine(v, [me])}</li>`)}</ul>` : html`<p class="empty">No vehicle is given to you yet. The office adds it.</p>`}</section>`];
   }
-  return ["Home", html`<section class="card"><h2>Welcome, ${hi}</h2><p>You're signed in as ${roles.label(s.role)}. ${NEXT[s.role] ?? ""}</p>${s.role === "parent" ? html`<p>The Blueberry Kids School parents' app will show your child's attendance, homework and notices as they are added.</p>` : ""}</section>`];
+  return ["Home", html`<section class="card soon"><span class="ic c-purple">${icon("clock")}</span><div><h2>Coming next</h2><p>${NEXT[s.role] ?? ""}</p>${s.role === "parent" ? html`<p>The Blueberry Kids School parents' app will show your child's attendance, homework and notices as they are added.</p>` : ""}</div></section>`];
 }
 
 const pages = {
@@ -197,7 +201,7 @@ const pages = {
     return ["Home", html`${requestCards(s)}
       ${d.ready ? statusCard() : html`<section class="card notice"><h2>Set up the database first</h2><p>${d.ok ? "The database is connected, but its tables haven't been created yet." : d.error}</p><p><a class="button" href="/admin/database">Open database setup</a></p></section>`}
       ${s.can("people") ? await schoolCard(s, d) : ""}
-      <section class="card"><h2>What would you like to change?</h2><ul class="tiles">${Object.entries(sections).map(([k, x]) => html`<li><a href="/admin/edit/${k}"><b>${x.title}</b><small>${saved[k] ? `Changed ${when(saved[k].updated_at)} by ${saved[k].updated_by}` : "Not changed yet"}</small></a></li>`)}</ul></section>`];
+      <section class="card"><h2>Website pages</h2><ul class="tiles">${Object.entries(sections).map(([k, x]) => html`<li><a href="/admin/edit/${k}"><span class="ic">${icon("pen")}</span><span><b>${x.title}</b><small>${saved[k] ? html`<i class="dot on"></i>Changed ${when(saved[k].updated_at)} by ${saved[k].updated_by}` : html`<i class="dot"></i>Not changed yet`}</small></span></a></li>`)}</ul></section>`];
   },
   async edit(s, key) {
     need(s, "website");
@@ -270,15 +274,15 @@ const pages = {
     const detailFields = (u = {}) => html`<label class="field">Full name<input name="fullName" value="${u.fullName ?? ""}" maxlength="80" required autocomplete="off"></label>
       <label class="field">Phone <i>(optional)</i><input name="phone" value="${u.phone ?? ""}" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+91 98765 43210"></label>
       ${!u.role || u.role === "driver" ? html`<label class="field">Driving licence valid until <i>(${u.role ? "optional" : "drivers only"})</i><input type="date" name="licenceUntil" value="${u.licenceUntil ?? ""}"></label>` : ""}`;
-    const person = (u) => html`<li>${someone(u)} ${tags(u)}${mine.includes(u.role) ? html`<details><summary>Change</summary>
+    const person = (u) => html`<li><div class="row-main"><span class="avatar r-${u.role}" aria-hidden="true">${initial(u)}</span><div class="row-t"><p>${someone(u)}</p>${tags(u).toString().trim() ? html`<p class="chips">${tags(u)}</p>` : ""}</div></div>${mine.includes(u.role) ? html`<details><summary>Change</summary>
         <form data-form="/admin/api/people/${u.name}/edit">${detailFields(u)}${roleSelect(u.role)}${confirmBox}<button>Save</button></form>
         <form data-form="/admin/api/people/${u.name}/remove" class="inline"><input type="password" name="confirm" placeholder="Your password" aria-label="Your dashboard password" autocomplete="current-password" required><button class="quiet small danger" data-ask="Remove ${u.fullName ?? u.name}? They can't sign in any more.">Remove</button><button class="quiet small" data-to="/admin/api/people/${u.name}/reset">New password link</button></form></details>` : ""}</li>`;
     const all = store.users();
     const groups = roles.ORDER.map((r) => [r, all.filter((u) => u.role === r)]).filter(([, list]) => list.length);
-    return ["People", html`<section class="card"><h2>Who can sign in</h2>${groups.map(([r, list]) => html`<h3>${roles.label(r)} <span class="badge">${list.length}</span></h3><ul class="plain people">${list.map(person)}</ul>`)}</section>
+    return ["People", html`<section class="card"><h2>Who can sign in</h2>${groups.map(([r, list]) => html`<h3>${roles.label(r)} <span class="count">${list.length}</span></h3><ul class="rows">${list.map(person)}</ul>`)}</section>
       <section class="card"><h2>Add a person</h2><p>Give an email address and they sign in with the Google or Facebook account that uses it, with no password${any ? "" : html` (<b>Google and Facebook sign-in are off.</b> ${s.owner ? html`Turn one on in <a href="/admin/signin">Sign-in settings</a> first.` : "Ask the owner to turn one on."})`}. Leave it empty to get a one-time link where they choose their own username and password.</p>
         <form data-form="/admin/api/people">${roleSelect("teacher")}${detailFields()}<label class="field">Email address <i>(optional)</i><input type="email" name="email" autocomplete="off" spellcheck="false"></label>${confirmBox}<button>Add</button></form><p class="link" data-link hidden></p></section>
-      <section class="card"><h2>What each role sees</h2><ul class="plain">${roles.ORDER.map((r) => html`<li><b>${roles.label(r)}</b>: ${SEES[r]}</li>`)}</ul></section>`];
+      <section class="card"><h2>What each role sees</h2><ul class="sees">${roles.ORDER.map((r) => html`<li><span class="avatar r-${r}" aria-hidden="true">${roles.label(r)[0]}</span><p><b>${roles.label(r)}</b>${SEES[r]}</p></li>`)}</ul></section>`];
   },
   async vehicles(s) {
     need(s, "vehicles");
@@ -294,14 +298,15 @@ const pages = {
       <label class="field">Route <i>(optional)</i><input name="route" value="${v.route ?? ""}" maxlength="120" placeholder="Ammandivilai, Vellamadi, ..."></label>
       <label class="field">Notes <i>(optional)</i><textarea name="notes" maxlength="300" rows="2">${v.notes ?? ""}</textarea></label>`;
     return ["Vehicles", html`${drivers.length ? "" : html`<p class="card notice">No drivers yet. Add them on the <a href="/admin/people">People page</a> with the role Driver, then choose them here.</p>`}
-      <section class="card"><h2>School vehicles <span class="badge">${list.length}</span></h2>${list.length ? html`<ul class="plain">${list.map((v) => html`<li>${vehicleLine(v, drivers)}<details><summary>Change</summary>
+      <section class="card"><h2>School vehicles <span class="count">${list.length}</span></h2>${list.length ? html`<ul class="rows">${list.map((v) => html`<li>${vehicleLine(v, drivers)}<details><summary>Change</summary>
           <form data-form="/admin/api/vehicles/${v.id}/save">${fields(v)}<button>Save</button></form>
-          <button class="quiet small danger" data-post="/admin/api/vehicles/${v.id}/remove" data-ask="Remove ${v.number} from the list?">Remove vehicle</button></details></li>`)}</ul>` : html`<p>No vehicles yet.</p>`}</section>
+          <button class="quiet small danger" data-post="/admin/api/vehicles/${v.id}/remove" data-ask="Remove ${v.number} from the list?">Remove vehicle</button></details></li>`)}</ul>` : html`<p class="empty">No vehicles yet. Add the first one below.</p>`}</section>
       <section class="card"><h2>Add a vehicle</h2><form data-form="/admin/api/vehicles">${fields()}<button>Add vehicle</button></form></section>`];
   },
   async activity(s) {
     need(s, "activity");
-    return ["Activity", html`<section class="card"><ul class="plain">${store.activity().map((a) => html`<li><small>${when(a.at)}</small><br><b>${a.who}</b> ${a.what}</li>`)}</ul></section>`];
+    const list = store.activity();
+    return ["Activity", html`<section class="card">${list.length ? html`<ol class="timeline">${list.map((a) => html`<li><span class="avatar" aria-hidden="true">${(a.who[0] ?? "?").toUpperCase()}</span><p><b>${a.who}</b> ${a.what}<small>${when(a.at)}</small></p></li>`)}</ol>` : html`<p class="empty">Nothing has happened yet.</p>`}</section>`];
   },
   async account(s) {
     const me = store.user(s.name), on = await social.anyEnabled();
@@ -502,7 +507,7 @@ async function handle(req, res) {
     if (a === "api" && b === "job") return json(res, 200, { state: site.job.state, message: site.job.message });
     if (!Object.hasOwn(pages, a)) throw new Refuse(404, "Page not found.");
     const [title, body] = await pages[a](s, b);
-    return send(res, page({ title, body, s, at: a === "edit" ? `edit/${b}` : a, waiting: s.owner ? store.requests().length : 0 }));
+    return send(res, page({ title, body, s, hi: store.user(s.name)?.fullName ?? s.name, at: a === "edit" ? `edit/${b}` : a, waiting: s.owner ? store.requests().length : 0 }));
   }
 
   if (req.method !== "POST" || a !== "api") throw new Refuse(405, "Not allowed.");

@@ -19,11 +19,38 @@ const ICON = {
   activity: "M3 12h4l3-8 4 16 3-8h4",
   site: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   account: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5",
+  teach: "M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6",
+  wheel: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3v6M4.5 16.5 9.5 13.5M19.5 16.5l-5-3",
+  family: "M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10 2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2 21v-4a5 5 0 0 1 10 0v4M13 21v-3a4 4 0 0 1 8 0v3",
+  pen: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  check: "M5 12.5l4.5 4.5L19 7",
+  alert: "M12 3 2 20h20zM12 10v4M12 17.5v.5",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 1.5v2M12 20.5v2M3.5 12h-2M22.5 12h-2M5.3 5.3 4 4M20 20l-1.3-1.3M18.7 5.3 20 4M4 20l1.3-1.3",
 };
-const icon = (k) => raw(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`);
+export const icon = (k) => raw(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`);
 
-export function page({ title, body, s, at, waiting, refresh }) {
+// A line under each page title, so every page says what it is for.
+const SUB = {
+  people: "Everyone who can sign in, grouped by role.",
+  vehicles: "School vans and buses, their drivers and paper dates.",
+  database: "Where the dashboard keeps the school's data.",
+  signin: "Keys for Sign in with Google and Continue with Facebook.",
+  activity: "Who did what in the dashboard, newest first.",
+  account: "Your sign-in and password.",
+};
+const IST = (o) => new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o });
+function hero(s, hi) {
+  const h = Number(IST({ hour: "numeric", hour12: false }));
+  const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return html`<header class="hero"><div class="hero-t"><p class="hero-k">${icon("sun")}<span>${IST({ weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span></p>
+<h1>${greet}, ${hi}</h1><p>You're signed in as ${s.roleLabel}.${s.can("people") ? " Here is the school at a glance." : ""}</p></div>
+<svg class="hero-art" viewBox="0 0 160 120" aria-hidden="true"><circle class="b1" cx="118" cy="38" r="26"/><circle class="b2" cx="62" cy="78" r="34"/><circle class="b3" cx="132" cy="94" r="14"/><path class="b4" d="M24 30l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z"/></svg></header>`;
+}
+
+export function page({ title, body, s, at, waiting, refresh, hi }) {
   if (!s) return authPage({ title, body, refresh });
+  const head = at === "" ? hero(s, hi ?? s.name) : html`<header class="page-h"><h1>${title}</h1>${SUB[at] ? html`<p>${SUB[at]}</p>` : at.startsWith("edit/") ? html`<p>Change this part of the website, press Save, then Publish from Home.</p>` : ""}</header>`;
   const link = (to, label, ic, badge) => html`<a href="/admin${to ? `/${to}` : ""}"${at === to ? raw(' aria-current="page"') : ""}>${icon(ic)}<span>${label}</span>${badge ? html` <span class="badge">${badge}</span>` : ""}</a>`;
   const group = (label, items) => (items.filter(Boolean).length ? html`<p class="nav-h">${label}</p>${items}` : "");
   const menu = html`${group("School", [link("", "Home", "home", waiting), s.can("people") && link("people", "People", "people"), s.can("vehicles") && link("vehicles", "Vehicles", "vehicles")])}
@@ -36,7 +63,7 @@ export function page({ title, body, s, at, waiting, refresh }) {
 <a class="brand" href="/admin"><img src="/images/logo/blueberry-kids-64.webp" alt="" width="36" height="34"><span>Blueberry <b>dashboard</b></span></a>
 <div class="me"><a href="/admin/account" class="who"><span class="avatar" aria-hidden="true">${(s.name[0] ?? "?").toUpperCase()}</span><span class="who-t"><b>${s.name}</b><small>${s.roleLabel}</small></span></a><button class="quiet small out-btn" data-post="/admin/api/logout">Sign out</button></div></header>
 <div class="layout"><nav id="side" class="side" aria-label="Dashboard"><div class="side-top"><b>Menu</b><button type="button" class="close" data-menu aria-label="Close menu">×</button></div>${menu}</nav><div class="scrim" data-menu hidden></div>
-<main><h1>${title}</h1>${body}</main></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
+<main class="enter" id="main">${head}${body}</main></div><div class="bar" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div></body></html>`;
 }
 
 // Sign-in, first-time setup and error pages: a chalkboard drawn in SVG, so this page looks unlike the photo-led website.

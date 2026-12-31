@@ -110,3 +110,23 @@ if (setup) post("/admin/api/setup", { token: location.hash.slice(1), check: true
 addEventListener("keyup", (e) => { const c = $("[data-caps]"); if (c && e.getModifierState && e.target.type === "password") c.hidden = !e.getModifierState("CapsLock"); });
 document.addEventListener("animationend", (e) => { if (e.animationName === "shake") e.target.classList.remove("shake"); });
 addEventListener("pageshow", (e) => { if (e.persisted) $$("a[data-go].busy").forEach((g) => { g.classList.remove("busy"); location.reload(); }); });
+
+// Gentle motion: numbers on Home count up, and a thin bar runs across the top while the next page opens.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!still) {
+  $$("[data-count]").forEach((el) => {
+    const end = Number(el.dataset.count); if (!end) return;
+    const t0 = performance.now(), ms = Math.min(900, 300 + end * 60);
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms); el.textContent = String(Math.round(end * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(step);
+  });
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (!a || !document.body.classList.contains("dash") || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target || "go" in a.dataset || changed) return;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin || !u.pathname.startsWith("/admin") || (u.pathname === location.pathname && u.hash)) return;
+  document.body.classList.add("leaving");
+});
+addEventListener("pageshow", () => document.body.classList.remove("leaving"));
